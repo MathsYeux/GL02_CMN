@@ -1,6 +1,7 @@
 var Command = {
 	check: function(){
-	console.log("Command Ready !")
-	return true
+		console.log("Command Ready !")
+		return true
+	}
 }
-modle.exports = Command
+module.exports = Command
