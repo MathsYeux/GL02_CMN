@@ -1,7 +1,8 @@
 var Command = {
 	check: function(){
-		console.log("Command Ready !")
+		console.log("Command Ready !.cyan")
 		return true
 	}
 }
+
 module.exports = Command
