@@ -1,0 +1,33 @@
+/**
+ * Contrat du socle : les fonctions sur lesquelles s'appuient les autres tickets.
+ * Si ce test échoue, une fonction publique a été renommée ou supprimée :
+ * prévenir l'équipe avant de modifier ce test.
+ */
+import * as modele from '../src/modele/index.js';
+import * as pla from '../src/pla/index.js';
+
+describe('contrat du socle', () => {
+  it('src/modele/index.js exporte le modèle, les utilitaires de temps et les erreurs', () => {
+    const fonctions = [
+      'regrouperInterventions', 'toutesLesInterventions', 'listerIntervenants', 'trouverDomicile', 'trouverIntervenant',
+      'libelleBeneficiaire', 'grilleVide', 'normaliserTexte', 'comparerTextes',
+      'indexJour', 'indexVersHeure', 'heureVersIndex', 'plageHoraire', 'lundiSemaineIso', 'dateCreneau',
+      'anneeParDefaut', 'nombreSemainesIso', 'verifierSemaine',
+      'ErreurAdom', 'ErreurFormat', 'ErreurSemaine', 'ErreurDonneesManquantes', 'ErreurIntrouvable', 'ErreurSaisie',
+    ];
+    for (const nom of fonctions) expect(typeof modele[nom]).withContext(nom).toBe('function');
+    expect(modele.JOURS.length).toBe(7);
+    expect(modele.NB_JOURS).toBe(7);
+    expect(modele.NB_CRENEAUX).toBe(48);
+  });
+
+  it('src/pla/index.js exporte la lecture, l’écriture et le chargement de dossier', () => {
+    const fonctions = [
+      'analyserNomFichier', 'analyserCellule', 'parserPla', 'lirePla',
+      'formaterCellule', 'ecrirePla', 'ecrireFichierPla', 'listerFichiersPla', 'chargerDossier',
+    ];
+    for (const nom of fonctions) expect(typeof pla[nom]).withContext(nom).toBe('function');
+    expect(pla.MOTIF_INTERVENANT).toEqual(jasmine.any(RegExp));
+    expect(pla.PREMIERE_LIGNE_CRENEAU).toBe(3);
+  });
+});
