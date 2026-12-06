@@ -1,0 +1,62 @@
+# Adom — traitement des plannings d'interventions
+
+Outil en ligne de commande pour les chefs de secteur de l'association d'aide au maintien à domicile **Adom** : lecture des plannings PlanInfo (`.pla`), détection des conflits, plannings par domicile et par intervenant, import / export iCalendar et statistiques.
+
+Projet GL02 (UTT), sujet A, d'après le cahier des charges du groupe Octide (v3.0).
+
+> Projet en cours de développement : les commandes sont déclarées, leur implémentation suit les tickets GitHub.
+
+## Installation
+
+Prérequis : Node.js 26 ou plus récent.
+
+```bash
+npm install
+npm link          # facultatif : rend la commande « adom » disponible partout
+```
+
+Sans `npm link`, remplacer `adom` par `node bin/cli.js` dans les exemples.
+
+## Utilisation
+
+```bash
+adom --help                 # liste des commandes
+adom <commande> --help      # aide détaillée d'une commande
+```
+
+| Commande | Exigence | Rôle |
+|---|---|---|
+| `conflits` | SPF01 | Détecter les chevauchements entre plannings |
+| `exporter` | SPF02 | Exporter le planning d'un intervenant en iCalendar (.ics) |
+| `importer` | SPF03 | Importer un planning externe (.pla ou .ics) |
+| `planning-domicile` | SPF04 | Afficher le planning hebdomadaire d'un domicile |
+| `planning-intervenant` | SPF05 | Afficher le planning hebdomadaire d'un intervenant |
+| `modifier` | SPF04 / SPF05 | Modifier des créneaux d'un planning |
+| `stats-jour` | SPF06 | Nombre d'intervenants par jour chez un bénéficiaire |
+| `stats-semaine` | SPF06 | Nombre d'interventions dans la semaine |
+
+Les fichiers de planning d'une semaine sont rangés dans un même dossier, nommés `<semaine>_Dom_<nom>.pla` (ex. `22_Dom_Jack.pla`). Leur format est décrit dans [docs/FORMATS.md](docs/FORMATS.md) ; un exemple se trouve dans `data/reference/`.
+
+## Tests
+
+```bash
+npm test               # tests unitaires (Jasmine)
+npm run couverture     # tests + couverture de code (rapport dans coverage/)
+```
+
+## Choix techniques
+
+- **Node.js 26** : version *Active LTS* depuis octobre 2026, la plus récente branche recommandée pour la production, avec un support de sécurité jusqu'en avril 2029. Le cahier des charges impose JavaScript (SPNF02) sans fixer de version : nous prenons la dernière version stable à support long.
+- **Modules ES** (`"type": "module"`) : Vega et Vega-Lite 6 ne sont distribués qu'en ESM.
+- **@caporal/core** : déclaration des commandes, options, validation et aide de la CLI.
+- **Jasmine** : tests unitaires.
+- **Vega / Vega-Lite** : graphiques des statistiques (SPF06), exportés en SVG.
+
+## Documentation
+
+- [docs/FORMATS.md](docs/FORMATS.md) : formats `.pla` et `.ics`, grammaires ABNF corrigées
+- [CONTRIBUTING.md](CONTRIBUTING.md) : organisation du travail, conventions
+
+## Auteurs
+
+Groupe CMN : MathsYeux (chef de groupe), nathVL, Nanmegni-nyami-orlin-cabrel.
