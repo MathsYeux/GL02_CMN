@@ -1,6 +1,7 @@
 var Radio = {
     check: function(){
-        console.log("Radio Ready !.cyan")
+        console.log("Radio Ready !".magenta)
+        console.log("Radio Ready !".cyan)
         return true
     }
 }
