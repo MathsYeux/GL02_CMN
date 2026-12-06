@@ -5,6 +5,7 @@
  */
 import * as modele from '../src/modele/index.js';
 import * as pla from '../src/pla/index.js';
+import * as conflits from '../src/conflits/index.js';
 
 describe('contrat du socle', () => {
   it('src/modele/index.js exporte le modèle, les utilitaires de temps et les erreurs', () => {
@@ -29,5 +30,11 @@ describe('contrat du socle', () => {
     for (const nom of fonctions) expect(typeof pla[nom]).withContext(nom).toBe('function');
     expect(pla.MOTIF_INTERVENANT).toEqual(jasmine.any(RegExp));
     expect(pla.PREMIERE_LIGNE_CRENEAU).toBe(3);
+  });
+
+  it('src/conflits/index.js exporte la détection (utilisée par M03 et M04) et le rapport', () => {
+    for (const nom of ['detecterConflits', 'verifierCreneau', 'formaterConflit', 'formaterRapport', 'rapportJson', 'enumerer']) {
+      expect(typeof conflits[nom]).withContext(nom).toBe('function');
+    }
   });
 });
