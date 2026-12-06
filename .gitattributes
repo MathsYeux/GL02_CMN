@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.pla text eol=crlf
+*.ics text eol=crlf
+*.ps1 text eol=crlf

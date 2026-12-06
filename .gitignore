@@ -1,0 +1,6 @@
+node_modules/
+sorties/
+coverage/
+*.bak
+.DS_Store
+Thumbs.db
