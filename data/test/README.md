@@ -66,7 +66,7 @@ Ce fichier sert d'oracle de référence pour valider le parseur, la détection d
 ### Fichiers invalides (`data/test/invalides/`)
 
 * **`22_Dom_Court.pla`** : en-tête + ligne des jours + **47 lignes de créneaux** au lieu de 48 (49 lignes au total).
-* **`22_Dom_Cellules.pla`** : structure à 50 lignes, mais la ligne correspondant à `08h30` (18e ligne du fichier) ne contient que **6 cellules** au lieu de 7.
+* **`22_Dom_Cellules.pla`** : structure à 50 lignes, mais la ligne correspondant à `08h30` (20e ligne du fichier : créneau 17 + 3 lignes d’en-tête) ne contient que **6 cellules** au lieu de 7.
 * **`22_Dom_Incomplet.pla`** : structure à 50 lignes, mais contient une valeur d'intervention incomplète (`Infirmière` sans nom d'intervenant entre parenthèses) le lundi à `09h00-09h30`.
 * **`Dom_SansSemaine.pla`** : structure à 50 lignes (`vide`), mais nom de fichier sans préfixe de numéro de semaine à 2 chiffres (`SS_Dom_...`).
 
@@ -77,17 +77,17 @@ Ce fichier sert d'oracle de référence pour valider le parseur, la détection d
 1. **Conflit 1** :
    * **Jour** : lundi
    * **Horaire** : `09h00-10h00` (créneaux `09h00-09h30` et `09h30-10h00`)
-   * **Intervenant** : `Infirmière (C. Smith)`
+   * **Intervenant** : `C. Smith` (infirmière)
    * **Domiciles** : `22_Dom_Dupont.pla` et `22_Dom_Martin.pla`
 2. **Conflit 2** :
    * **Jour** : mercredi
    * **Horaire** : `10h30-11h00`
-   * **Intervenant** : `Chef cuisinier (S. David)`
+   * **Intervenant** : `S. David` (chef cuisinier)
    * **Domiciles** : `22_Dom_Martin.pla` et `22_Dom_Bernard.pla`
 3. **Conflit 3** :
    * **Jour** : vendredi
    * **Horaire** : `14h00-14h30`
-   * **Intervenant** : `Accompagnateur (L. Petit)`
+   * **Intervenant** : `L. Petit` (accompagnateur)
    * **Domiciles** : `22_Dom_Bernard.pla` et `22_Dom_Moreau.pla`
 
 ---
