@@ -59,6 +59,7 @@ npm run couverture     # tests + couverture de code (rapport dans coverage/)
 ## Documentation
 
 - [docs/FORMATS.md](docs/FORMATS.md) : formats `.pla` et `.ics`, grammaires ABNF corrigées
+- [docs/ECARTS.md](docs/ECARTS.md) : écarts avec le cahier des charges, leur justification et leur statut
 - [CONTRIBUTING.md](CONTRIBUTING.md) : organisation du travail, conventions
 
 ## Auteurs
