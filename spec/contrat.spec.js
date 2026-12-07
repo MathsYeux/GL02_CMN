@@ -6,6 +6,7 @@
 import * as modele from '../src/modele/index.js';
 import * as pla from '../src/pla/index.js';
 import * as conflits from '../src/conflits/index.js';
+import * as tableau from '../src/vues/tableau.js';
 
 describe('contrat du socle', () => {
   it('src/modele/index.js exporte le modèle, les utilitaires de temps et les erreurs', () => {
@@ -36,5 +37,10 @@ describe('contrat du socle', () => {
     for (const nom of ['detecterConflits', 'verifierCreneau', 'formaterConflit', 'formaterRapport', 'rapportJson', 'enumerer']) {
       expect(typeof conflits[nom]).withContext(nom).toBe('function');
     }
+  });
+
+  it('src/vues/tableau.js exporte la mise en forme de tableaux (partagée par M01 et M02)', () => {
+    for (const nom of ['longueur', 'ajuster', 'formaterTableau']) expect(typeof tableau[nom]).withContext(nom).toBe('function');
+    expect(tableau.LARGEUR_PAR_DEFAUT).toBe(120);
   });
 });
