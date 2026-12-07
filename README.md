@@ -37,6 +37,10 @@ adom <commande> --help      # aide détaillée d'une commande
 
 Les fichiers de planning d'une semaine sont rangés dans un même dossier, nommés `<semaine>_Dom_<nom>.pla` (ex. `22_Dom_Jack.pla`). Leur format est décrit dans [docs/FORMATS.md](docs/FORMATS.md) ; un exemple se trouve dans `data/reference/`.
 
+### Consulter le planning d’un domicile
+
+`adom planning-domicile data/reference Jack --semaine 22` affiche les demi-heures occupées chez M. Jack sur les sept jours. Ajoutez `--complet` pour voir les 48 demi-heures et `--intervenant "C. Smith"` pour afficher uniquement la profession des autres intervenants. Le point médian `·` indique un créneau libre. Les avertissements sous le tableau signalent les données incomplètes.
+
 ## Tests
 
 ```bash
