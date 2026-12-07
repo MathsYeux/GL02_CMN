@@ -1,6 +1,6 @@
 # Formats de données
 
-Ce document fixe les formats lus et écrits par le logiciel. Il remplace la section 5.2 du cahier des charges (CDC) du groupe Octide là où celle-ci est contradictoire ou incomplète ; chaque différence est listée dans la section [Écarts avec le CDC](#écarts-avec-le-cdc).
+Ce document fixe les formats lus et écrits par le logiciel. Il remplace la section 5.2 du cahier des charges (CDC) du groupe Octide là où celle-ci est contradictoire ou incomplète ; chaque différence est listée dans la section [Écarts avec le CDC](#écarts-avec-le-cdc). Les écarts sur le reste du CDC (fonctionnalités, périmètre) sont dans [ECARTS.md](ECARTS.md).
 
 Les grammaires suivent la notation ABNF (RFC 5234). Les fichiers sont encodés en **UTF-8** : les règles `LETTRE` et `CAR-TEXTE` incluent donc les caractères accentués.
 
