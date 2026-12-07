@@ -39,7 +39,7 @@ Les fichiers de planning d'une semaine sont rangés dans un même dossier, nomm�
 
 ### Consulter le planning d’un domicile
 
-`adom planning-domicile data/reference Jack --semaine 22` affiche les demi-heures occupées chez M. Jack sur les sept jours. Ajoutez `--complet` pour voir les 48 demi-heures et `--intervenant "C. Smith"` pour afficher uniquement la profession des autres intervenants. Le point médian `·` indique un créneau libre. Les avertissements sous le tableau signalent les données incomplètes.
+`adom planning-domicile data/reference Jack --semaine 22` affiche les demi-heures occupées chez M. Jack sur les sept jours. Ajoutez `--complet` pour voir les 48 demi-heures et `--intervenant "C. Smith"` pour afficher uniquement la profession des autres intervenants. Chaque case affiche l’intervenant puis sa profession (`C. Smith (Infirmière)`), coupée si la place manque ; le tableau s’adapte à la largeur du terminal. Le point médian `·` indique un créneau libre. Les avertissements sous le tableau signalent les données incomplètes.
 
 ## Tests
 

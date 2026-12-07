@@ -2,7 +2,7 @@
  * Commande « planning-domicile » (SPF04) — ticket M01.
  */
 import { chargerDossier } from '../../pla/index.js';
-import { trouverDomicile } from '../../modele/planning.js';
+import { trouverDomicile } from '../../modele/index.js';
 import { formaterPlanningDomicile } from '../../vues/domicile.js';
 import { OPTION_SEMAINE, executer } from '../options.js';
 
@@ -23,7 +23,8 @@ export function enregistrer(program) {
       executer(async ({ args, options }) => {
         const plannings = chargerDossier(args.dossier, options.semaine);
         const domicile = trouverDomicile(plannings, args.beneficiaire);
-        console.log(formaterPlanningDomicile(domicile, options));
+        // Largeur du terminal ; inconnue si la sortie est redirigée (valeur par défaut : 120).
+        console.log(formaterPlanningDomicile(domicile, { ...options, largeurMax: process.stdout.columns }));
       }),
     );
 }
