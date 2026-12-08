@@ -5,11 +5,10 @@ Ce document recense chaque point où le logiciel s'écarte du cahier des charges
 Le CDC présente lui-même ce projet comme un outil **en ligne de commande**, « dans le cadre de ce projet », dans la perspective d'une intégration future à un portail Internet départemental (§2.3). Plusieurs exigences des §5.1 décrivent pourtant une application multi-utilisateurs (connexion, notifications, base de données) : c'est la source de la plupart des écarts ci-dessous.
 
 Statuts :
-- ✅ **implémenté** : le comportement décrit est en place et testé ;
-- 🕓 **décidé** : le choix est arrêté, son implémentation est prévue dans le ticket indiqué ;
+- ✅ **implémenté** : le comportement décrit est en place et couvert par les tests ; une **réserve** signale ce qui n'a pas pu être vérifié en conditions réelles ;
 - ⛔ **hors périmètre** : volontairement non réalisé.
 
-> À finaliser au ticket L10 : chaque statut 🕓 doit être passé à ✅, ou l'écart réécrit.
+Version finale (ticket L09) : chaque écart a été relu en le confrontant au code livré ; les commandes, options, fonctions et messages cités existent tous dans le logiciel. Les numéros E1 à E18 sont fixes, car les commits et les autres documents y font référence.
 
 ---
 
@@ -28,7 +27,7 @@ Statuts :
 | [E9](#e9--définition-dun-conflit) | Conflits « overlaps » (SPF01) | Deux types de conflits définis précisément, créneaux fusionnés | ✅ |
 | [E10](#e10--temps-de-trajet) | Prise en compte du temps de trajet (SPF05) | Non pris en compte | ⛔ |
 | [E11](#e11--surcharge-dun-même-type-dintervention) | Détection d'une « surcharge d'un même type d'intervention » (SPF04, SPF05) | Non détectée automatiquement | ⛔ |
-| [E12](#e12--export-vers-une-plateforme-précise) | Format adapté à chaque plateforme d'agenda (SPF02) | Un seul format, iCalendar, et un message pour une plateforme inconnue | ✅ |
+| [E12](#e12--export-vers-une-plateforme-précise) | Format adapté à chaque plateforme d'agenda (SPF02) | Un seul format, iCalendar, et un message pour une plateforme inconnue | ✅ (réserve) |
 | [E13](#e13--import-dun-planning-externe) | Import d'un emploi du temps externe au format `.pla` (SPF03) | `.pla` et `.ics` acceptés ; un `.ics` devient des indisponibilités | ✅ |
 | [E14](#e14--visualisations-statistiques) | Visualisations statistiques exportées (SPF06) | Tableau texte et graphique SVG (Vega-Lite) | ✅ |
 | [E15](#e15--données-manquantes) | Message « Données manquantes » (SPF06) | Cellules incomplètes lues comme anomalies | ✅ |
@@ -53,6 +52,7 @@ Statuts :
 
 - **CDC (§5.2)** : un fichier `.pla` ne porte qu'un numéro de semaine sur 2 chiffres, dans son nom.
 - **Ce que nous faisons** : option `--annee` sur les commandes qui ont besoin de dates réelles. Par défaut, c'est l'année en cours si le lundi de la semaine est déjà arrivé, l'année précédente sinon.
+- **Précisions** : le CDC ne définit pas non plus la semaine ni le fuseau horaire. Nous retenons la **semaine ISO 8601** (du lundi au dimanche ; la semaine 1 est celle qui contient le 4 janvier, certaines années ont 53 semaines) et l'**heure de Paris** : les heures d'un `.pla` sont des heures locales, les heures UTC d'un agenda importé sont converties en heure de Paris (été comme hiver), et l'export écrit des heures locales sans fuseau.
 - **Pourquoi** : un agenda iCalendar a besoin de dates complètes (SPF02, SPF03). Sans année, la semaine 22 ne correspond à aucune date précise.
 - **Statut** : ✅ la règle est implémentée, testée et utilisée par `exporter` (E02), `importer` et, dès qu'un agenda a été importé, par `conflits`, `planning-intervenant` et `modifier` (M04). Sans agenda importé, ces commandes n'ont pas besoin de l'année.
 
@@ -125,6 +125,7 @@ Statuts :
   - **Indisponibilité** : un intervenant planifié pendant un créneau de son agenda externe importé (SPF03).
 
   Les créneaux consécutifs en conflit forment un seul conflit, limité à la partie commune. Le rapport reprend la forme de l'exemple du CDC (« Conflit détecté : Jour : … / Horaire : … / Intervenant : … / Bénéficiaires : … / Type : … »). La vérification avant modification passe par la fonction `verifierCreneau`.
+- **Format du rapport** : il suit l'exemple du CDC, à deux détails près : les horaires sont écrits `09h00-10h00` (et non `9h-10h`), puisque les créneaux font 30 minutes, et le libellé s'accorde (`Bénéficiaire` ou `Bénéficiaires`). `--json` donne le même rapport pour un autre programme, et le code de sortie vaut 2 s'il y a au moins un conflit.
 - **Pourquoi** : le CDC ne définit pas formellement un conflit. Ces deux cas sont ceux que permettent les données disponibles.
 - **Statut** : ✅ chevauchements et rapport (L05), vérifiés sur le jeu de test, et indisponibilités issues des agendas importés (M04).
 
@@ -147,7 +148,7 @@ Statuts :
 - **CDC (SPF02)** : l'utilisateur indique sa plateforme (Thunderbird, Zimbra, Google Calendar…) et reçoit un fichier dans un format compatible. Si le format demandé est trop spécifique, export générique iCalendar avec un message.
 - **Ce que nous faisons** : un seul format, **iCalendar (`.ics`)**, quelle que soit la valeur de `--plateforme`. Pour une plateforme non reconnue, le même fichier est produit, avec le message de repli prévu par le CDC (gestion des erreurs 2a). Le planning exporté est celui de l'intervenant dans les fichiers `.pla` : il n'y a pas d'« agenda professionnel sur le système » (E3).
 - **Pourquoi** : Google Calendar, Thunderbird et Zimbra importent tous nativement l'iCalendar, que le CDC désigne lui-même comme format standard (§2.3). Un format par plateforme n'apporterait rien.
-- **Statut** : ✅ commande `exporter` (E02). Fichiers validés avec un lecteur iCalendar ; reste à faire un essai d'import dans un vrai agenda.
+- **Statut** : ✅ commande `exporter` (E02) ; fichiers conformes à la RFC 5545 (lignes repliées à 75 octets) et relus à l'identique par l'import. **Réserve** : vérifiés avec un lecteur iCalendar et par l'aller-retour export → import, mais pas encore par un import dans Google Calendar, Thunderbird ou Zimbra.
 
 ### E13 — Import d'un planning externe
 
@@ -155,6 +156,7 @@ Statuts :
 - **Ce que nous faisons** : la commande `importer` accepte les deux formats.
   - Un **`.pla`** (planning d'un domicile, par exemple venant de PlanInfo) est validé, contrôlé contre la semaine demandée (« semaines incompatibles », SPF01), puis ajouté au dossier des plannings.
   - Un **`.ics`** (agenda d'un intervenant) est rattaché à l'intervenant désigné. Ses événements deviennent des **indisponibilités**, prises en compte par la détection des conflits (E9) et affichées dans son planning.
+  - C'est le chef de secteur qui lance `importer`, à partir du fichier que lui transmet l'intervenant : sans comptes (E3), l'intervenant ne l'importe pas lui-même. Un agenda déjà importé n'est remplacé qu'avec `--ecraser`.
 - **Pourquoi** : le `.pla` décrit le planning d'un domicile, pas l'agenda d'une personne. Les agendas des libéraux sont presque toujours exportables en iCalendar.
 - **Statut** : ✅ commande `importer` (M04). Les agendas sont rangés dans `<dossier>/externes/<intervenant>.ics` ; les heures UTC sont converties en heure de Paris, été comme hiver. **Limite** : les événements répétés (`RRULE`, ex. « tous les mardis ») ne sont lus qu'à leur première date ; l'intervenant doit exporter son agenda en événements simples, ce que proposent la plupart des agendas.
 
