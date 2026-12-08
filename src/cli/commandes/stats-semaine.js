@@ -1,4 +1,3 @@
-cat << 'EOF' > src/cli/commandes/stats-semaine.js
 /**
  * Commande « stats-semaine » (SPF06) — ticket E03 / E04.
  */
@@ -30,4 +29,3 @@ export function enregistrer(program) {
       }),
     );
 }
-EOF
