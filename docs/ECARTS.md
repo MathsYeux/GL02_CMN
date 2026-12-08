@@ -18,7 +18,7 @@ Statuts :
 | # | Exigence du CDC | Ce que nous faisons | Statut |
 |---|---|---|---|
 | [E1](#e1--format-des-fichiers-pla-et-ics) | Formats `.pla` et `.ics` (§5.2) | Grammaires corrigées, détaillées dans [FORMATS.md](FORMATS.md) | ✅ |
-| [E2](#e2--année-des-plannings) | Plannings repérés par un numéro de semaine (§5.2) | Option `--annee`, avec une valeur par défaut | ✅ / 🕓 |
+| [E2](#e2--année-des-plannings) | Plannings repérés par un numéro de semaine (§5.2) | Option `--annee`, avec une valeur par défaut | ✅ / 🕓 M04 |
 | [E3](#e3--connexion-comptes-et-accès-restreint) | Connexion par identifiants, accès restreint (SPF04, SPF05) | Pas de comptes : un outil local, utilisé par le chef de secteur | ⛔ |
 | [E4](#e4--base-de-données-des-bénéficiaires-et-données-médicales) | Base des bénéficiaires, données médicales (SPF05) | Seules les données des fichiers `.pla` sont utilisées | ⛔ |
 | [E5](#e5--sécurité-des-données) | Données sécurisées (SPNF04) | Aucune donnée stockée hors des fichiers de l'utilisateur | ⛔ |
@@ -28,10 +28,10 @@ Statuts :
 | [E9](#e9--définition-dun-conflit) | Conflits « overlaps » (SPF01) | Deux types de conflits définis précisément, créneaux fusionnés | ✅ |
 | [E10](#e10--temps-de-trajet) | Prise en compte du temps de trajet (SPF05) | Non pris en compte | ⛔ |
 | [E11](#e11--surcharge-dun-même-type-dintervention) | Détection d'une « surcharge d'un même type d'intervention » (SPF04, SPF05) | Non détectée automatiquement | ⛔ |
-| [E12](#e12--export-vers-une-plateforme-précise) | Format adapté à chaque plateforme d'agenda (SPF02) | Un seul format, iCalendar, et un message pour une plateforme inconnue | 🕓 E02 |
+| [E12](#e12--export-vers-une-plateforme-précise) | Format adapté à chaque plateforme d'agenda (SPF02) | Un seul format, iCalendar, et un message pour une plateforme inconnue | ✅ |
 | [E13](#e13--import-dun-planning-externe) | Import d'un emploi du temps externe au format `.pla` (SPF03) | `.pla` et `.ics` acceptés ; un `.ics` devient des indisponibilités | 🕓 M04 |
-| [E14](#e14--visualisations-statistiques) | Visualisations statistiques exportées (SPF06) | Tableau texte et graphique SVG (Vega-Lite) | 🕓 E03, E04 |
-| [E15](#e15--données-manquantes) | Message « Données manquantes » (SPF06) | Cellules incomplètes lues comme anomalies | ✅ / 🕓 |
+| [E14](#e14--visualisations-statistiques) | Visualisations statistiques exportées (SPF06) | Tableau texte et graphique SVG (Vega-Lite) | ✅ / 🕓 E04 |
+| [E15](#e15--données-manquantes) | Message « Données manquantes » (SPF06) | Cellules incomplètes lues comme anomalies | ✅ |
 | [E16](#e16--compatibilité-planinfo) | Compatibilité avec PlanInfo (SPNF01) | Format reconstruit d'après le CDC, sans fichier réel | ✅ (réserve) |
 | [E17](#e17--langage-et-version) | JavaScript (SPNF02) | Node.js 26 LTS | ✅ |
 | [E18](#e18--ergonomie) | Interface ergonomique (SPNF03) | Aide en français, messages clairs, affichage adapté au terminal | ✅ |
@@ -54,14 +54,14 @@ Statuts :
 - **CDC (§5.2)** : un fichier `.pla` ne porte qu'un numéro de semaine sur 2 chiffres, dans son nom.
 - **Ce que nous faisons** : option `--annee` sur les commandes qui ont besoin de dates réelles. Par défaut, c'est l'année en cours si le lundi de la semaine est déjà arrivé, l'année précédente sinon.
 - **Pourquoi** : un agenda iCalendar a besoin de dates complètes (SPF02, SPF03). Sans année, la semaine 22 ne correspond à aucune date précise.
-- **Statut** : ✅ la règle est implémentée et testée (`resoudreAnnee`, `anneeParDefaut`). 🕓 elle sera utilisée par `exporter` (E02) et `importer` (M04).
+- **Statut** : ✅ la règle est implémentée, testée et utilisée par `exporter` (E02). 🕓 elle sera aussi utilisée par `importer` (M04).
 
 ### E15 — Données manquantes
 
 - **CDC (SPF06, gestion des erreurs)** : en cas de données manquantes dans un fichier, afficher « Données manquantes dans le fichier, veuillez le vérifier et le compléter. »
-- **Ce que nous faisons** : une cellule à moitié remplie (profession sans intervenant, ou l'inverse) n'est pas une erreur de format. Elle est lue comme une **anomalie**, avec sa ligne. Les commandes d'affichage la signalent en avertissement, `conflits` l'ignore en le signalant, et les statistiques affichent le message exact du CDC, suivi du fichier et de la ligne concernés.
+- **Ce que nous faisons** : une cellule à moitié remplie (profession sans intervenant, ou l'inverse) n'est pas une erreur de format. Elle est lue comme une **anomalie**, avec sa ligne. Les commandes d'affichage la signalent en avertissement, `conflits` l'ignore en le signalant, et les statistiques affichent le message exact du CDC, suivi du fichier et de la ligne concernés. `stats-jour` ne vérifie que le domicile demandé, `stats-semaine` tous ceux de la semaine : une case incomplète chez un bénéficiaire ne bloque pas les statistiques d'un autre.
 - **Pourquoi** : le CDC distingue un format invalide (SPF01) d'une donnée manquante (SPF06). Rejeter tout le fichier empêcherait de consulter le reste du planning.
-- **Statut** : ✅ lecture des anomalies et avertissements. 🕓 message de SPF06 (E03).
+- **Statut** : ✅ lecture des anomalies, avertissements et message de SPF06 (E03).
 
 ---
 
@@ -147,7 +147,7 @@ Statuts :
 - **CDC (SPF02)** : l'utilisateur indique sa plateforme (Thunderbird, Zimbra, Google Calendar…) et reçoit un fichier dans un format compatible. Si le format demandé est trop spécifique, export générique iCalendar avec un message.
 - **Ce que nous faisons** : un seul format, **iCalendar (`.ics`)**, quelle que soit la valeur de `--plateforme`. Pour une plateforme non reconnue, le même fichier est produit, avec le message de repli prévu par le CDC (gestion des erreurs 2a). Le planning exporté est celui de l'intervenant dans les fichiers `.pla` : il n'y a pas d'« agenda professionnel sur le système » (E3).
 - **Pourquoi** : Google Calendar, Thunderbird et Zimbra importent tous nativement l'iCalendar, que le CDC désigne lui-même comme format standard (§2.3). Un format par plateforme n'apporterait rien.
-- **Statut** : 🕓 E02.
+- **Statut** : ✅ commande `exporter` (E02). Fichiers validés avec un lecteur iCalendar ; reste à faire un essai d'import dans un vrai agenda.
 
 ### E13 — Import d'un planning externe
 
@@ -163,7 +163,7 @@ Statuts :
 - **CDC (SPF06)** : générer et exporter des visualisations, pour le nombre d'intervenants par jour chez un bénéficiaire et le nombre d'interventions dans la semaine. Le type de statistique est choisi par l'utilisateur.
 - **Ce que nous faisons** : deux commandes, `stats-jour` et `stats-semaine` (cette dernière avec `--par total|domicile|intervenant`). Elles affichent un tableau texte et, avec `--graphique fichier.svg`, exportent un diagramme en barres généré par Vega-Lite. Une **intervention** est une suite de créneaux consécutifs du même intervenant, le même jour, chez le même bénéficiaire.
 - **Pourquoi** : le SVG s'ouvre dans tout navigateur et s'insère dans un rapport d'activité. Le CDC ne définit pas ce qu'est une intervention : compter des créneaux de 30 minutes gonflerait artificiellement les chiffres.
-- **Statut** : 🕓 E03, E04. La définition d'une intervention est ✅ (`regrouperInterventions`), et les chiffres attendus sont vérifiés sur le jeu de test.
+- **Statut** : ✅ calculs et tableaux texte (`stats-jour`, `stats-semaine`, E03), chiffres vérifiés sur le jeu de test. 🕓 graphique SVG (E04) : en attendant, `--graphique` affiche un avertissement au lieu d'être ignoré.
 
 ---
 
