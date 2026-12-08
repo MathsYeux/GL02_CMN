@@ -5,6 +5,7 @@ import { styleText } from 'node:util';
 import { detecterConflits, formaterRapport, rapportJson } from '../../conflits/index.js';
 import { chargerDossier } from '../../pla/index.js';
 import { JOURS, indexVersHeure } from '../../modele/temps.js';
+import { indisponibilitesDuDossier } from '../indisponibilites.js';
 import { OPTION_ANNEE, OPTION_SEMAINE, executer } from '../options.js';
 
 /** Code de sortie quand au moins un conflit est détecté. */
@@ -27,9 +28,8 @@ export function enregistrer(program) {
         const plannings = chargerDossier(args.dossier, options.semaine);
         signalerAnomalies(plannings);
 
-        // Indisponibilités externes : branchées par le ticket M04 (SPF03),
-        // via chargerIndisponibilites(args.dossier, options.semaine, resoudreAnnee(options)).
-        const indisponibilites = [];
+        // Indisponibilités externes : agendas .ics importés (SPF03), dates calculées avec --annee si besoin.
+        const indisponibilites = indisponibilitesDuDossier(args.dossier, options);
 
         const conflits = detecterConflits(plannings, indisponibilites);
         console.log(options.json ? rapportJson(conflits, options.semaine) : formaterRapport(conflits, options.semaine));

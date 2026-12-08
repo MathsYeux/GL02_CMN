@@ -8,7 +8,8 @@ import { chargerDossier, ecrireFichierPla } from '../../pla/index.js';
 import { trouverDomicile } from '../../modele/index.js';
 import { formaterConflit } from '../../conflits/index.js';
 import { construireDemande, preparerModification, resumerModification } from '../../modification/index.js';
-import { OPTION_SEMAINE, executer, validerJour } from '../options.js';
+import { indisponibilitesDuDossier } from '../indisponibilites.js';
+import { OPTION_ANNEE, OPTION_SEMAINE, executer, validerJour } from '../options.js';
 
 /**
  * Déclare la commande dans le programme Caporal.
@@ -26,6 +27,7 @@ export function enregistrer(program) {
     .argument('<dossier>', 'Dossier contenant les fichiers .pla')
     .argument('<beneficiaire>', 'Nom du bénéficiaire')
     .option(...OPTION_SEMAINE)
+    .option(...OPTION_ANNEE)
     .option('--jour <jour>', 'Jour (lundi à dimanche)', { required: true, validator: validerJour })
     .option('--debut <heure>', 'Heure de début (ex. 09:00)', { required: true })
     .option('--fin <heure>', 'Heure de fin, exclue (ex. 10:30)', { required: true })
@@ -39,8 +41,8 @@ export function enregistrer(program) {
         const plannings = chargerDossier(args.dossier, options.semaine);
         const planning = trouverDomicile(plannings, args.beneficiaire);
 
-        // Indisponibilités externes : branchées par le ticket M04 (SPF03).
-        const indisponibilites = [];
+        // Indisponibilités externes : agendas .ics importés (SPF03), dates calculées avec --annee si besoin.
+        const indisponibilites = indisponibilitesDuDossier(args.dossier, options);
 
         const resultat = preparerModification(plannings, planning, demande, {
           enTantQue: options.enTantQue,

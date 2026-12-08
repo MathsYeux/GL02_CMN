@@ -9,6 +9,7 @@ import {
   formaterPlanningIntervenant,
   resumerSemaine,
 } from '../../vues/intervenant.js';
+import { indisponibilitesDuDossier } from '../indisponibilites.js';
 import { OPTION_ANNEE, OPTION_SEMAINE, executer } from '../options.js';
 
 /**
@@ -34,10 +35,8 @@ export function enregistrer(program) {
         const plannings = chargerDossier(args.dossier, semaine);
         const intervenant = trouverIntervenant(plannings, args.intervenant);
 
-        // Indisponibilités externes : branchées par le ticket M04 (SPF03),
-        // via chargerIndisponibilites(args.dossier, semaine, resoudreAnnee(options)).
-        // --annee ne sert qu'à ce moment-là (dates des fichiers .ics).
-        const indisponibilites = [];
+        // Indisponibilités externes : agendas .ics importés (SPF03), dates calculées avec --annee si besoin.
+        const indisponibilites = indisponibilitesDuDossier(args.dossier, options);
 
         const grille = construirePlanningIntervenant(plannings, intervenant, indisponibilites);
         console.log(
