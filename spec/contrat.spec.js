@@ -9,6 +9,7 @@ import * as conflits from '../src/conflits/index.js';
 import * as tableau from '../src/vues/tableau.js';
 import * as ics from '../src/export/ics.js';
 import * as stats from '../src/stats/calcul.js';
+import * as vueIntervenant from '../src/vues/intervenant.js';
 
 describe('contrat du socle', () => {
   it('src/modele/index.js exporte le modèle, les utilitaires de temps et les erreurs', () => {
@@ -52,5 +53,11 @@ describe('contrat du socle', () => {
 
   it('src/stats/calcul.js exporte les calculs de SPF06 (utilisés par E04)', () => {
     for (const nom of ['intervenantsParJour', 'interventionsParSemaine', 'verifierDonnees']) expect(typeof stats[nom]).withContext(nom).toBe('function');
+  });
+
+  it('src/vues/intervenant.js exporte le planning d’un intervenant (M04 y branchera les indisponibilités)', () => {
+    for (const nom of ['construirePlanningIntervenant', 'formaterPlanningIntervenant', 'resumerSemaine']) {
+      expect(typeof vueIntervenant[nom]).withContext(nom).toBe('function');
+    }
   });
 });

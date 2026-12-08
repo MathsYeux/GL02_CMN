@@ -24,7 +24,7 @@ Statuts :
 | [E5](#e5--sécurité-des-données) | Données sécurisées (SPNF04) | Aucune donnée stockée hors des fichiers de l'utilisateur | ⛔ |
 | [E6](#e6--notifications) | Notifications aux intervenants et chefs de secteur (SPF04, SPF05) | Rapport de la commande `conflits`, refus des modifications en conflit | ✅ / 🕓 |
 | [E7](#e7--cases-grisées-et-vue-dun-intervenant) | « Cases grisées » non modifiables (SPF04, SPF05) | Options `--intervenant` et `--en-tant-que` | ✅ / 🕓 |
-| [E8](#e8--plannings-personnalisés-par-intervenant) | Fichiers de planning personnalisés par intervenant (SPF04, SPF05) | Planning d'un intervenant calculé à partir des domiciles | ✅ / 🕓 |
+| [E8](#e8--plannings-personnalisés-par-intervenant) | Fichiers de planning personnalisés par intervenant (SPF04, SPF05) | Planning d'un intervenant calculé à partir des domiciles | ✅ / 🕓 M03 |
 | [E9](#e9--définition-dun-conflit) | Conflits « overlaps » (SPF01) | Deux types de conflits définis précisément, créneaux fusionnés | ✅ |
 | [E10](#e10--temps-de-trajet) | Prise en compte du temps de trajet (SPF05) | Non pris en compte | ⛔ |
 | [E11](#e11--surcharge-dun-même-type-dintervention) | Détection d'une « surcharge d'un même type d'intervention » (SPF04, SPF05) | Non détectée automatiquement | ⛔ |
@@ -111,7 +111,7 @@ Statuts :
 - **CDC (SPF04 et SPF05, entrées, sorties et traitement 4)** : des fichiers de planning « personnalisés par intervenant », dont toute modification doit entraîner la « mise à jour de tous les plannings personnalisés ».
 - **Ce que nous faisons** : il n'existe qu'un seul type de fichier, le planning d'un domicile (`.pla`), qui est la **source unique de vérité**. Le planning d'un intervenant est **calculé** à la demande à partir de tous les domiciles de la semaine (`planning-intervenant`).
 - **Pourquoi** : le CDC ne définit aucun format pour un fichier par intervenant. Surtout, deux copies des mêmes données finissent toujours par diverger. Une modification du domicile est donc visible immédiatement dans le planning de chaque intervenant, ce qui garantit la cohérence demandée sans mécanisme de mise à jour.
-- **Statut** : ✅ principe en place (lecture et vues). 🕓 `planning-intervenant` (M02) et `modifier` (M03).
+- **Statut** : ✅ `planning-intervenant` (M02), en grille ou en liste avec les adresses ; les créneaux en conflit y sont signalés. 🕓 `modifier` (M03).
 
 ---
 
