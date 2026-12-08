@@ -49,6 +49,10 @@ Les fichiers de planning d'une semaine sont rangés dans un même dossier, nomm�
 
 `adom exporter data/test "C. Smith" --semaine 22 --annee 2026` crée `sorties/S22_C_Smith.ics`, à importer dans Google Calendar, Thunderbird, Zimbra ou tout autre agenda (un événement par intervention, avec l’adresse du domicile). Sans `--annee`, l’année en cours est utilisée, ou la précédente si la semaine n’est pas encore arrivée. `-o fichier.ics` choisit le fichier de sortie ; `--plateforme` est accepté pour information, le format iCalendar convenant à tous les agendas.
 
+### Modifier un planning
+
+`adom modifier data/test Dupont --semaine 22 --jour mardi --debut 18:00 --fin 19:00 --intervention "Aide ménagère (M. Leroy)"` place une intervention sur une plage de créneaux (l’heure de fin est exclue) ; `--vider` libère la plage. Le fichier `.pla` est réécrit après une sauvegarde `<fichier>.bak`. Une modification qui créerait un conflit est refusée avec le rapport du conflit, sauf avec `--forcer`. Avec `--en-tant-que "C. Smith"`, seuls les créneaux libres et ceux de cet intervenant sont modifiables.
+
 ### Statistiques d’activité
 
 - `adom stats-jour data/test Dupont --semaine 22` : nombre d’intervenants différents chaque jour chez un bénéficiaire, avec leurs noms.
