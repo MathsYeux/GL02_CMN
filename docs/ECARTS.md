@@ -30,7 +30,7 @@ Statuts :
 | [E11](#e11--surcharge-dun-même-type-dintervention) | Détection d'une « surcharge d'un même type d'intervention » (SPF04, SPF05) | Non détectée automatiquement | ⛔ |
 | [E12](#e12--export-vers-une-plateforme-précise) | Format adapté à chaque plateforme d'agenda (SPF02) | Un seul format, iCalendar, et un message pour une plateforme inconnue | ✅ |
 | [E13](#e13--import-dun-planning-externe) | Import d'un emploi du temps externe au format `.pla` (SPF03) | `.pla` et `.ics` acceptés ; un `.ics` devient des indisponibilités | ✅ |
-| [E14](#e14--visualisations-statistiques) | Visualisations statistiques exportées (SPF06) | Tableau texte et graphique SVG (Vega-Lite) | ✅ / 🕓 E04 |
+| [E14](#e14--visualisations-statistiques) | Visualisations statistiques exportées (SPF06) | Tableau texte et graphique SVG (Vega-Lite) | ✅ |
 | [E15](#e15--données-manquantes) | Message « Données manquantes » (SPF06) | Cellules incomplètes lues comme anomalies | ✅ |
 | [E16](#e16--compatibilité-planinfo) | Compatibilité avec PlanInfo (SPNF01) | Format reconstruit d'après le CDC, sans fichier réel | ✅ (réserve) |
 | [E17](#e17--langage-et-version) | JavaScript (SPNF02) | Node.js 26 LTS | ✅ |
@@ -163,7 +163,7 @@ Statuts :
 - **CDC (SPF06)** : générer et exporter des visualisations, pour le nombre d'intervenants par jour chez un bénéficiaire et le nombre d'interventions dans la semaine. Le type de statistique est choisi par l'utilisateur.
 - **Ce que nous faisons** : deux commandes, `stats-jour` et `stats-semaine` (cette dernière avec `--par total|domicile|intervenant`). Elles affichent un tableau texte et, avec `--graphique fichier.svg`, exportent un diagramme en barres généré par Vega-Lite. Une **intervention** est une suite de créneaux consécutifs du même intervenant, le même jour, chez le même bénéficiaire.
 - **Pourquoi** : le SVG s'ouvre dans tout navigateur et s'insère dans un rapport d'activité. Le CDC ne définit pas ce qu'est une intervention : compter des créneaux de 30 minutes gonflerait artificiellement les chiffres.
-- **Statut** : ✅ calculs et tableaux texte (`stats-jour`, `stats-semaine`, E03), chiffres vérifiés sur le jeu de test. 🕓 graphique SVG (E04) : en attendant, `--graphique` affiche un avertissement au lieu d'être ignoré.
+- **Statut** : ✅ calculs et tableaux texte (`stats-jour`, `stats-semaine`, E03), chiffres vérifiés sur le jeu de test, et graphiques SVG avec `--graphique` (E04).
 
 ---
 

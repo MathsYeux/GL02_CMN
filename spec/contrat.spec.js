@@ -12,6 +12,7 @@ import * as stats from '../src/stats/calcul.js';
 import * as vueIntervenant from '../src/vues/intervenant.js';
 import * as modification from '../src/modification/index.js';
 import * as importIcs from '../src/import/index.js';
+import * as visualisation from '../src/stats/visualisation.js';
 
 describe('contrat du socle', () => {
   it('src/modele/index.js exporte le modèle, les utilitaires de temps et les erreurs', () => {
@@ -74,5 +75,11 @@ describe('contrat du socle', () => {
       expect(typeof importIcs[nom]).withContext(nom).toBe('function');
     }
     expect(importIcs.DOSSIER_EXTERNES).toBe('externes');
+  });
+
+  it('src/stats/visualisation.js exporte les graphiques de SPF06 (E04)', () => {
+    for (const nom of ['specIntervenantsParJour', 'specInterventionsParSemaine', 'genererSvg', 'exporterSvg', 'verifierCheminSvg']) {
+      expect(typeof visualisation[nom]).withContext(nom).toBe('function');
+    }
   });
 });
