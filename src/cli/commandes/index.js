@@ -10,4 +10,5 @@ import { enregistrer as exporter } from './exporter.js';
 import { enregistrer as statsJour } from './stats-jour.js';
 import { enregistrer as statsSemaine } from './stats-semaine.js';
 
+/** Fonctions d'enregistrement de toutes les commandes, dans l'ordre de l'aide. */
 export const COMMANDES = [conflits, planningDomicile, planningIntervenant, modifier, importer, exporter, statsJour, statsSemaine];
