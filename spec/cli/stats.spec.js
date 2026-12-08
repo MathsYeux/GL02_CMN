@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,9 +51,26 @@ describe('commandes stats-jour et stats-semaine', () => {
     expect(stderr).toContain('Données manquantes dans le fichier');
   });
 
-  it('prévient que --graphique n’est pas encore disponible', () => {
-    const { status, stderr } = adom('stats-semaine', DONNEES, '--semaine', '22', '--graphique', join(avecAnomalie, 'g.svg'));
+  it('stats-jour --graphique enregistre un SVG (E04)', () => {
+    const chemin = join(avecAnomalie, 'graphiques', 'martin.svg');
+    const { status, stdout } = adom('stats-jour', avecAnomalie, 'Martin', '--semaine', '22', '--graphique', chemin);
     expect(status).toBe(0);
-    expect(stderr).toContain("l'option --graphique n'est pas encore disponible (ticket E04)");
+    expect(stdout).toContain(`Graphique enregistré dans ${chemin}`);
+    expect(readFileSync(chemin, 'utf8')).toContain('Intervenants par jour — Mme Martin — semaine 22');
+  });
+
+  it('stats-semaine --graphique enregistre un SVG (E04)', () => {
+    const chemin = join(avecAnomalie, 'semaine.svg');
+    const { status, stderr } = adom('stats-semaine', DONNEES, '--semaine', '22', '--par', 'domicile', '--graphique', chemin);
+    expect(status).toBe(0);
+    expect(stderr).toBe('');
+    expect(readFileSync(chemin, 'utf8')).toContain('Interventions par domicile — semaine 22');
+  });
+
+  it('refuse un graphique qui n’est pas un .svg, avant tout calcul', () => {
+    const { status, stdout, stderr } = adom('stats-semaine', DONNEES, '--semaine', '22', '--graphique', join(avecAnomalie, 'g.png'));
+    expect(status).toBe(1);
+    expect(stdout).toBe('');
+    expect(stderr).toContain('Le graphique doit être un fichier .svg');
   });
 });
