@@ -4,6 +4,8 @@ Ce document fixe les formats lus et écrits par le logiciel. Il remplace la sect
 
 Les grammaires suivent la notation ABNF (RFC 5234). Les fichiers sont encodés en **UTF-8** : les règles `LETTRE` et `CAR-TEXTE` incluent donc les caractères accentués.
 
+Les grammaires décrivent le format **écrit** par le logiciel. En lecture, le parseur accepte quelques variantes, listées au [§1.7](#17-lecture-tolérante). Ce document a été relu en le confrontant au comportement réel du parseur et de l'export (ticket L02).
+
 ---
 
 ## 1. Fichier de planning de domicile (`.pla`)
@@ -18,7 +20,7 @@ semaine          = 2DIGIT                 ; numéro de semaine ISO 8601, de 01 �
 nom-court        = 1*(LETTRE / DIGIT / "-" / "_")
 ```
 
-Exemple : `22_Dom_Jack.pla`. **La semaine n'est présente que dans le nom du fichier.** `nom-court` sert seulement à nommer le fichier ; le nom du bénéficiaire qui fait foi est celui de l'en-tête.
+Exemple : `22_Dom_Jack.pla`. **La semaine n'est présente que dans le nom du fichier.** `nom-court` sert seulement à nommer le fichier ; le nom du bénéficiaire qui fait foi est celui de l'en-tête. Un fichier dont le nom ne suit pas ce motif est ignoré lors du chargement d'un dossier.
 
 ### 1.2 Contenu
 
@@ -101,6 +103,24 @@ En revanche, un intervenant mal écrit (`Infirmière (Smith)`, `Infirmière (c. 
 
 Dans tout le logiciel, une **intervention** est une suite de **créneaux consécutifs** du même jour, chez le même bénéficiaire, avec la même profession et le même intervenant. Exemple : C. Smith mardi de 07h00 à 08h30 = **une** intervention de 3 créneaux.
 
+### 1.7 Lecture tolérante
+
+Pour accepter des fichiers produits ou retouchés à la main (tableur, éditeur de texte), le parseur est plus souple que la grammaire du §1.2 sur les points suivants. Le logiciel réécrit toujours le format canonique.
+
+| Élément | Accepté en lecture | Écrit par le logiciel |
+|---|---|---|
+| Nom du fichier | `_Dom_` et `.pla` sans tenir compte de la casse ; `nom-court` : tout caractère sauf `/` et `\` | inchangé (le fichier n'est jamais renommé) |
+| Séparateur de l'en-tête | `- -` entouré d'un ou plusieurs espaces | ` - - ` |
+| Nom du bénéficiaire | tout texte jusqu'au séparateur (chiffres compris) | tel que lu |
+| Voie et ville | tout caractère sauf la virgule (ex. « rue (bât. B) », « Tiloint Cedex 9 ») | tel que lu |
+| Cellule libre | `vide` dans n'importe quelle casse, cellule vide ou ne contenant que des espaces | `vide` |
+| Profession | tout caractère sauf `;`, `(` et `)` (virgule comprise) | telle que lue |
+| Espace avant `(` | absent ou multiple (`Infirmière(C. Smith)`) | un espace |
+| Intervenant | initiale majuscule, point, **un** espace, puis un nom commençant par une lettre (lettres, espaces, `-`, `'`) : `C. van Damme`, `É. D'Arc` | tel que lu |
+| Fin de fichier | lignes vides finales, `;` en fin de ligne, BOM UTF-8 | sans |
+
+Restent des **erreurs de format** : un mauvais nombre de lignes ou de cellules, une ligne des jours différente, une civilité autre que `M.` ou `Mme`, un en-tête sans ` - - `, une adresse sans virgules ou avec un numéro de plus de 4 chiffres, et un intervenant mal écrit (`C.Smith`, `CS. Smith`, `c. smith`).
+
 ---
 
 ## 2. Fichier iCalendar (`.ics`)
@@ -139,7 +159,7 @@ caractere-sur     = tout caractère UTF-8 sauf "\" ";" "," et les caractères de
 CRLF              = %x0D.0A                             ; obligatoire, y compris en dernière ligne
 ```
 
-- Les lignes de plus de 75 octets peuvent être repliées (CRLF suivi d'un espace), comme le permet la RFC 5545.
+- Les lignes de plus de 75 octets sont repliées (CRLF suivi d'un espace), comme le demande la RFC 5545, sans jamais couper un caractère accentué.
 - Les heures sont écrites en heure locale sans fuseau : l'agenda les affiche telles quelles, quel que soit son fuseau.
 - Le `UID` est construit à partir de l'année, de la semaine, du jour, du premier créneau, de l'intervenant et du bénéficiaire : il est stable d'un export à l'autre, donc un réimport met l'événement à jour au lieu de le dupliquer.
 
@@ -149,12 +169,14 @@ Le logiciel lit un sous-ensemble de la RFC 5545, suffisant pour les exports de G
 
 - dépliage des lignes repliées (ligne qui commence par un espace ou une tabulation) ;
 - composants `VEVENT` (les autres composants, dont `VTIMEZONE`, sont ignorés) ;
-- `DTSTART` et `DTEND` (ou `DURATION`, au choix de l'implémentation) aux formats :
+- `DTSTART`, et `DTEND` ou `DURATION` (semaines, jours, heures, minutes, secondes : `P1W`, `P1D`, `PT1H30M`…), aux formats :
   - `AAAAMMJJTHHMMSS` : heure locale,
   - `AAAAMMJJTHHMMSSZ` : UTC, convertie en heure de Paris,
   - `DTSTART;TZID=Europe/Paris:AAAAMMJJTHHMMSS` : traitée comme une heure locale,
-  - `DTSTART;VALUE=DATE:AAAAMMJJ` : journée entière ;
-- `SUMMARY` : libellé de l'indisponibilité.
+  - `DTSTART;VALUE=DATE:AAAAMMJJ` (ou simplement `AAAAMMJJ`) : journée entière ;
+- `SUMMARY` : libellé de l'indisponibilité, échappements retirés (`\,` devient `,`, un retour à la ligne devient un espace).
+
+Un fichier sans `BEGIN:VCALENDAR`, ou un événement sans `DTSTART` lisible, est une erreur de format. Les autres propriétés (`DESCRIPTION`, `RRULE`, `ATTENDEE`…) sont ignorées : **les événements répétés ne sont pris en compte qu'à leur première date**.
 
 Les événements sont ramenés à la grille de 30 minutes : début arrondi à la demi-heure inférieure, fin à la demi-heure supérieure. Un événement à cheval sur plusieurs jours est découpé ; sans `DTEND` ni `DURATION`, une journée entière dure un jour et un événement horaire est ignoré (durée nulle, RFC 5545).
 
