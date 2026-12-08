@@ -1,7 +1,10 @@
 /**
  * Commande « stats-jour » (SPF06) — ticket E03 / E04.
  */
-import { OPTION_SEMAINE, executer, nonImplementee } from '../options.js';
+import { OPTION_SEMAINE, executer } from '../options.js';
+import { chargerDossier } from '../../pla/index.js';
+import { libelleBeneficiaire, trouverDomicile } from '../../modele/index.js';
+import { intervenantsParJour, verifierDonnees } from '../../stats/calcul.js';
 
 /**
  * Déclare la commande dans le programme Caporal.
@@ -17,8 +20,18 @@ export function enregistrer(program) {
     .option('--graphique <fichier.svg>', 'Enregistrer aussi un graphique en barres (SVG)')
     .action(
       executer(async ({ args, options }) => {
-        // À implémenter dans le ticket E03 / E04. `args` et `options` contiennent les valeurs déjà validées.
-        throw nonImplementee('stats-jour', 'E03 / E04');
+        const semaine = Number(options.semaine);
+        const plannings = chargerDossier(args.dossier, semaine);
+        verifierDonnees(plannings);
+
+        const planning = trouverDomicile(plannings, args.beneficiaire);
+        const lignes = intervenantsParJour(planning);
+
+        console.log(`Intervenants par jour — ${libelleBeneficiaire(planning)} — semaine ${semaine}`);
+        for (const ligne of lignes) {
+          const liste = ligne.intervenants.join(', ');
+          console.log(`${ligne.jour.padEnd(10)} ${String(ligne.nombre).padEnd(2)} ${liste}`);
+        }
       }),
     );
 }

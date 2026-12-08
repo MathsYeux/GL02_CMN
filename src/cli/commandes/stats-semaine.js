@@ -1,12 +1,10 @@
 /**
  * Commande « stats-semaine » (SPF06) — ticket E03 / E04.
  */
-import { OPTION_SEMAINE, executer, nonImplementee } from '../options.js';
+import { OPTION_SEMAINE, executer } from '../options.js';
+import { chargerDossier } from '../../pla/index.js';
+import { interventionsParSemaine, verifierDonnees } from '../../stats/calcul.js';
 
-/**
- * Déclare la commande dans le programme Caporal.
- * @param {import('@caporal/core').Program} program
- */
 export function enregistrer(program) {
   program
     .command('stats-semaine', 'Nombre d\'interventions dans la semaine, au total, par domicile ou par intervenant')
@@ -17,8 +15,17 @@ export function enregistrer(program) {
     .option('--graphique <fichier.svg>', 'Enregistrer aussi un graphique en barres (SVG)')
     .action(
       executer(async ({ args, options }) => {
-        // À implémenter dans le ticket E03 / E04. `args` et `options` contiennent les valeurs déjà validées.
-        throw nonImplementee('stats-semaine', 'E03 / E04');
+        const semaine = Number(options.semaine);
+        const par = options.par || 'total';
+        const plannings = chargerDossier(args.dossier, semaine);
+        verifierDonnees(plannings);
+
+        const resultats = interventionsParSemaine(plannings, par);
+
+        console.log(`Interventions par semaine (${par}) — semaine ${semaine}`);
+        for (const item of resultats) {
+          console.log(`${item.cle.padEnd(22)} ${item.nombre}`);
+        }
       }),
     );
 }
