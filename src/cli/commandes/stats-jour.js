@@ -20,18 +20,26 @@ export function enregistrer(program) {
     .option('--graphique <fichier.svg>', 'Enregistrer aussi un graphique en barres (SVG)')
     .action(
       executer(async ({ args, options }) => {
-        const semaine = Number(options.semaine);
+        const { semaine } = options;
         const plannings = chargerDossier(args.dossier, semaine);
-        verifierDonnees(plannings);
-
         const planning = trouverDomicile(plannings, args.beneficiaire);
+        // Seul le domicile demandé compte : une anomalie chez un autre bénéficiaire ne doit pas bloquer.
+        verifierDonnees([planning]);
         const lignes = intervenantsParJour(planning);
 
         console.log(`Intervenants par jour — ${libelleBeneficiaire(planning)} — semaine ${semaine}`);
         for (const ligne of lignes) {
           const liste = ligne.intervenants.join(', ');
-          console.log(`${ligne.jour.padEnd(10)} ${String(ligne.nombre).padEnd(2)} ${liste}`);
+          console.log(`${ligne.jour.padEnd(10)} ${String(ligne.nombre).padEnd(2)} ${liste}`.trimEnd());
         }
+        signalerGraphiqueIndisponible(options);
       }),
     );
+}
+
+/** Avertit que --graphique n'est pas encore disponible (ticket E04), au lieu de l'ignorer sans rien dire. */
+function signalerGraphiqueIndisponible(options) {
+  if (options.graphique) {
+    console.error(`Attention : l'option --graphique n'est pas encore disponible (ticket E04), aucun fichier « ${options.graphique} » n'a été créé.`);
+  }
 }

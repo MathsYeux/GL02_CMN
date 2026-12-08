@@ -1,7 +1,11 @@
-import { JOURS, libelleBeneficiaire, regrouperInterventions } from '../modele/index.js';
+/**
+ * SPF06 — calcul des statistiques d'interventions (ticket E03).
+ */
+import { JOURS, comparerTextes, libelleBeneficiaire, regrouperInterventions } from '../modele/index.js';
 import { ErreurDonneesManquantes } from '../modele/erreurs.js';
 
-const MESSAGE_CDC =
+/** Message imposé par le CDC (SPF06, gestion des erreurs). */
+export const MESSAGE_CDC =
   'Données manquantes dans le fichier, veuillez le vérifier et le compléter.';
 
 function trierStats(entrees) {
@@ -15,21 +19,20 @@ function trierStats(entrees) {
 
 /**
  * Calcule les intervenants distincts pour chacun des 7 jours (lundi -> dimanche).
+ * Un intervenant venu deux fois le même jour ne compte qu'une fois.
  * @param {import('../modele/planning.js').PlanningDomicile} planning
- * @returns {Array<{ jour: string, nombre: number, intervenants: string[] }>}
+ * @returns {Array<{ jour: string, nombre: number, intervenants: string[] }>} intervenants triés par ordre alphabétique
  */
 export function intervenantsParJour(planning) {
   const interventions = regrouperInterventions(planning);
   const parJour = Array.from({ length: JOURS.length }, () => new Set());
 
   for (const inv of interventions) {
-    if (inv.intervenant && Number.isInteger(inv.jour) && inv.jour >= 0 && inv.jour < JOURS.length) {
-      parJour[inv.jour].add(inv.intervenant);
-    }
+    if (inv.intervenant) parJour[inv.jour].add(inv.intervenant);
   }
 
   return JOURS.map((jour, index) => {
-    const intervenants = Array.from(parJour[index]);
+    const intervenants = Array.from(parJour[index]).sort(comparerTextes);
     return {
       jour,
       nombre: intervenants.length,
@@ -40,9 +43,10 @@ export function intervenantsParJour(planning) {
 
 /**
  * Calcule le nombre d'interventions dans la semaine selon 'total', 'domicile' ou 'intervenant'.
+ * Une intervention = des créneaux consécutifs du même intervenant, le même jour (regrouperInterventions).
  * @param {Array<import('../modele/planning.js').PlanningDomicile>} plannings
  * @param {'total'|'domicile'|'intervenant'} [par='total']
- * @returns {Array<{ cle: string, nombre: number }>}
+ * @returns {Array<{ cle: string, nombre: number }>} trié par nombre décroissant, puis par clé
  */
 export function interventionsParSemaine(plannings, par = 'total') {
   if (par === 'total') {
@@ -56,11 +60,8 @@ export function interventionsParSemaine(plannings, par = 'total') {
   const compteurs = new Map();
 
   for (const planning of plannings) {
-    const interventions = regrouperInterventions(planning);
-    const domicileParDefaut = libelleBeneficiaire(planning);
-
-    for (const inv of interventions) {
-      const cle = par === 'domicile' ? (inv.beneficiaire || domicileParDefaut) : inv.intervenant;
+    for (const inv of regrouperInterventions(planning)) {
+      const cle = par === 'domicile' ? libelleBeneficiaire(planning) : inv.intervenant;
       if (!cle) continue;
       compteurs.set(cle, (compteurs.get(cle) ?? 0) + 1);
     }
@@ -71,27 +72,15 @@ export function interventionsParSemaine(plannings, par = 'total') {
 }
 
 /**
- * Vérifie que les plannings ne contiennent pas d'anomalies ou de champs requis manquants.
- * @param {Array<import('../modele/planning.js').PlanningDomicile>} plannings
+ * Vérifie qu'aucun planning ne contient de cellule incomplète (anomalie du parseur).
+ * @param {Array<import('../modele/planning.js').PlanningDomicile>} plannings plannings utilisés par le calcul
+ * @throws {ErreurDonneesManquantes} message du CDC, suivi du fichier et de la ligne de la première anomalie
  */
 export function verifierDonnees(plannings) {
   for (const planning of plannings) {
-    const fichier = planning.fichier || 'fichier inconnu';
-
-    if (Array.isArray(planning.anomalies) && planning.anomalies.length > 0) {
-      const premiere = planning.anomalies[0];
-      const ligneInfo = premiere.ligne != null ? `ligne ${premiere.ligne}` : 'ligne inconnue';
-      throw new ErreurDonneesManquantes(`${MESSAGE_CDC} (${fichier}, ${ligneInfo})`);
-    }
-
-    const interventions = regrouperInterventions(planning);
-    for (const inv of interventions) {
-      const intervenantManquant = !inv.intervenant || String(inv.intervenant).trim() === '';
-      const professionManquante = !inv.profession || String(inv.profession).trim() === '';
-
-      if (intervenantManquant || professionManquante) {
-        throw new ErreurDonneesManquantes(`${MESSAGE_CDC} (${fichier}, ligne inconnue)`);
-      }
+    const [premiere] = planning.anomalies;
+    if (premiere) {
+      throw new ErreurDonneesManquantes(`${MESSAGE_CDC} (${planning.fichier}, ligne ${premiere.ligne})`);
     }
   }
 }

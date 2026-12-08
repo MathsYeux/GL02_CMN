@@ -5,6 +5,10 @@ import { OPTION_SEMAINE, executer } from '../options.js';
 import { chargerDossier } from '../../pla/index.js';
 import { interventionsParSemaine, verifierDonnees } from '../../stats/calcul.js';
 
+/**
+ * Déclare la commande dans le programme Caporal.
+ * @param {import('@caporal/core').Program} program
+ */
 export function enregistrer(program) {
   program
     .command('stats-semaine', 'Nombre d\'interventions dans la semaine, au total, par domicile ou par intervenant')
@@ -15,8 +19,7 @@ export function enregistrer(program) {
     .option('--graphique <fichier.svg>', 'Enregistrer aussi un graphique en barres (SVG)')
     .action(
       executer(async ({ args, options }) => {
-        const semaine = Number(options.semaine);
-        const par = options.par || 'total';
+        const { semaine, par } = options; // --par vaut « total » par défaut (Caporal)
         const plannings = chargerDossier(args.dossier, semaine);
         verifierDonnees(plannings);
 
@@ -26,6 +29,14 @@ export function enregistrer(program) {
         for (const item of resultats) {
           console.log(`${item.cle.padEnd(22)} ${item.nombre}`);
         }
+        signalerGraphiqueIndisponible(options);
       }),
     );
+}
+
+/** Avertit que --graphique n'est pas encore disponible (ticket E04), au lieu de l'ignorer sans rien dire. */
+function signalerGraphiqueIndisponible(options) {
+  if (options.graphique) {
+    console.error(`Attention : l'option --graphique n'est pas encore disponible (ticket E04), aucun fichier « ${options.graphique} » n'a été créé.`);
+  }
 }
