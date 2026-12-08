@@ -10,6 +10,7 @@ import * as tableau from '../src/vues/tableau.js';
 import * as ics from '../src/export/ics.js';
 import * as stats from '../src/stats/calcul.js';
 import * as vueIntervenant from '../src/vues/intervenant.js';
+import * as modification from '../src/modification/index.js';
 
 describe('contrat du socle', () => {
   it('src/modele/index.js exporte le modèle, les utilitaires de temps et les erreurs', () => {
@@ -18,7 +19,7 @@ describe('contrat du socle', () => {
       'libelleBeneficiaire', 'grilleVide', 'normaliserTexte', 'comparerTextes',
       'indexJour', 'indexVersHeure', 'heureVersIndex', 'plageHoraire', 'lundiSemaineIso', 'dateCreneau',
       'anneeParDefaut', 'nombreSemainesIso', 'verifierSemaine',
-      'ErreurAdom', 'ErreurFormat', 'ErreurSemaine', 'ErreurDonneesManquantes', 'ErreurIntrouvable', 'ErreurSaisie',
+      'ErreurAdom', 'ErreurFormat', 'ErreurSemaine', 'ErreurDonneesManquantes', 'ErreurIntrouvable', 'ErreurSaisie', 'ErreurConflit',
     ];
     for (const nom of fonctions) expect(typeof modele[nom]).withContext(nom).toBe('function');
     expect(modele.JOURS.length).toBe(7);
@@ -58,6 +59,12 @@ describe('contrat du socle', () => {
   it('src/vues/intervenant.js exporte le planning d’un intervenant (M04 y branchera les indisponibilités)', () => {
     for (const nom of ['construirePlanningIntervenant', 'formaterPlanningIntervenant', 'resumerSemaine']) {
       expect(typeof vueIntervenant[nom]).withContext(nom).toBe('function');
+    }
+  });
+
+  it('src/modification/index.js exporte la modification de créneaux (M03)', () => {
+    for (const nom of ['analyserIntervention', 'construireDemande', 'verifierDroits', 'modifierCreneaux', 'preparerModification', 'resumerModification']) {
+      expect(typeof modification[nom]).withContext(nom).toBe('function');
     }
   });
 });

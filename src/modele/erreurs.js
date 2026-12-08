@@ -47,3 +47,15 @@ export class ErreurIntrouvable extends ErreurAdom {}
 
 /** Valeur saisie invalide (option, heure, jour…). */
 export class ErreurSaisie extends ErreurAdom {}
+
+/** Opération refusée parce qu'elle créerait un conflit de planning (SPF01) ; `conflits` les décrit. */
+export class ErreurConflit extends ErreurAdom {
+  /**
+   * @param {string} message
+   * @param {import('../conflits/detection.js').Conflit[]} conflits
+   */
+  constructor(message, conflits) {
+    super(message);
+    this.conflits = conflits;
+  }
+}

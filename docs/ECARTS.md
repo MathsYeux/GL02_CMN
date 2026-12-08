@@ -22,9 +22,9 @@ Statuts :
 | [E3](#e3--connexion-comptes-et-accès-restreint) | Connexion par identifiants, accès restreint (SPF04, SPF05) | Pas de comptes : un outil local, utilisé par le chef de secteur | ⛔ |
 | [E4](#e4--base-de-données-des-bénéficiaires-et-données-médicales) | Base des bénéficiaires, données médicales (SPF05) | Seules les données des fichiers `.pla` sont utilisées | ⛔ |
 | [E5](#e5--sécurité-des-données) | Données sécurisées (SPNF04) | Aucune donnée stockée hors des fichiers de l'utilisateur | ⛔ |
-| [E6](#e6--notifications) | Notifications aux intervenants et chefs de secteur (SPF04, SPF05) | Rapport de la commande `conflits`, refus des modifications en conflit | ✅ / 🕓 |
-| [E7](#e7--cases-grisées-et-vue-dun-intervenant) | « Cases grisées » non modifiables (SPF04, SPF05) | Options `--intervenant` et `--en-tant-que` | ✅ / 🕓 |
-| [E8](#e8--plannings-personnalisés-par-intervenant) | Fichiers de planning personnalisés par intervenant (SPF04, SPF05) | Planning d'un intervenant calculé à partir des domiciles | ✅ / 🕓 M03 |
+| [E6](#e6--notifications) | Notifications aux intervenants et chefs de secteur (SPF04, SPF05) | Rapport de la commande `conflits`, refus des modifications en conflit | ✅ |
+| [E7](#e7--cases-grisées-et-vue-dun-intervenant) | « Cases grisées » non modifiables (SPF04, SPF05) | Options `--intervenant` et `--en-tant-que` | ✅ |
+| [E8](#e8--plannings-personnalisés-par-intervenant) | Fichiers de planning personnalisés par intervenant (SPF04, SPF05) | Planning d'un intervenant calculé à partir des domiciles | ✅ |
 | [E9](#e9--définition-dun-conflit) | Conflits « overlaps » (SPF01) | Deux types de conflits définis précisément, créneaux fusionnés | ✅ |
 | [E10](#e10--temps-de-trajet) | Prise en compte du temps de trajet (SPF05) | Non pris en compte | ⛔ |
 | [E11](#e11--surcharge-dun-même-type-dintervention) | Détection d'une « surcharge d'un même type d'intervention » (SPF04, SPF05) | Non détectée automatiquement | ⛔ |
@@ -95,7 +95,7 @@ Statuts :
   - la commande `conflits` produit un rapport (texte ou JSON) et sort avec le **code 2** s'il y a au moins un conflit, ce qui permet de l'automatiser (tâche planifiée, script, futur portail) ;
   - la commande `modifier` refuse toute modification qui créerait un conflit, en affichant le rapport, sauf si on force avec `--forcer`.
 - **Pourquoi** : sans comptes ni messagerie (E3), il n'y a personne à notifier. Le chef de secteur, seul utilisateur, est informé directement par l'outil.
-- **Statut** : ✅ rapport et code de sortie (L05). 🕓 refus des modifications (M03).
+- **Statut** : ✅ rapport et code de sortie (L05), refus des modifications en conflit avec le rapport, sauf `--forcer` (M03).
 
 ### E7 — Cases grisées et vue d'un intervenant
 
@@ -104,14 +104,14 @@ Statuts :
   - `planning-domicile … --intervenant "C. Smith"` affiche ses créneaux en clair et ceux des autres sous la forme `occupé (Infirmière)`, sans le nom de l'autre intervenant ;
   - `modifier … --en-tant-que "C. Smith"` refuse de modifier un créneau occupé par un autre intervenant.
 - **Pourquoi** : c'est la traduction en ligne de commande des cases grisées, sans authentification (E3).
-- **Statut** : ✅ affichage (M01). 🕓 restriction des modifications (M03).
+- **Statut** : ✅ affichage (M01) et restriction des modifications (M03). Un refus indique seulement le type de l'intervention occupant le créneau, jamais le nom de l'autre intervenant.
 
 ### E8 — Plannings personnalisés par intervenant
 
 - **CDC (SPF04 et SPF05, entrées, sorties et traitement 4)** : des fichiers de planning « personnalisés par intervenant », dont toute modification doit entraîner la « mise à jour de tous les plannings personnalisés ».
 - **Ce que nous faisons** : il n'existe qu'un seul type de fichier, le planning d'un domicile (`.pla`), qui est la **source unique de vérité**. Le planning d'un intervenant est **calculé** à la demande à partir de tous les domiciles de la semaine (`planning-intervenant`).
 - **Pourquoi** : le CDC ne définit aucun format pour un fichier par intervenant. Surtout, deux copies des mêmes données finissent toujours par diverger. Une modification du domicile est donc visible immédiatement dans le planning de chaque intervenant, ce qui garantit la cohérence demandée sans mécanisme de mise à jour.
-- **Statut** : ✅ `planning-intervenant` (M02), en grille ou en liste avec les adresses ; les créneaux en conflit y sont signalés. 🕓 `modifier` (M03).
+- **Statut** : ✅ `planning-intervenant` (M02), en grille ou en liste avec les adresses, et `modifier` (M03) : une modification du fichier d'un domicile apparaît immédiatement dans le planning de chaque intervenant.
 
 ---
 
