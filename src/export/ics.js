@@ -1,4 +1,7 @@
-import { lundiSemaineIso } from '../modele/temps.js';
+/**
+ * SPF02 — génération de fichiers iCalendar (RFC 5545), voir docs/FORMATS.md §2.1.
+ */
+import { dateCreneau } from '../modele/temps.js';
 
 /**
  * Échappe un texte selon la syntaxe iCalendar (RFC 5545).
@@ -47,18 +50,6 @@ export function formaterDateUtc(date) {
   return `${annee}${mois}${jour}T${heures}${minutes}${secondes}Z`;
 }
 
-function construireDateCreneau(semaine, annee, jour, indexCreneau) {
-  const date = lundiSemaineIso(semaine, annee);
-  const jourOffset = indexCreneau === 48 ? jour + 1 : jour;
-  const creneauEffectif = indexCreneau === 48 ? 0 : indexCreneau;
-
-  date.setDate(date.getDate() + jourOffset);
-  const heures = Math.floor(creneauEffectif / 2);
-  const minutes = (creneauEffectif % 2) * 30;
-  date.setHours(heures, minutes, 0, 0);
-  return date;
-}
-
 function slugifier(valeur = '') {
   return String(valeur)
     .normalize('NFD')
@@ -70,8 +61,9 @@ function slugifier(valeur = '') {
 
 /**
  * Génère le contenu complet d'un fichier .ics (fins de ligne CRLF).
- * @param {Array<Object>} interventions
+ * @param {import('../modele/planning.js').Intervention[]} interventions un événement par intervention
  * @param {{ intervenant: string, semaine: number, annee: number, maintenant?: Date }} options
+ *   `maintenant` (date de génération, DTSTAMP) est injectable pour les tests
  * @returns {string}
  */
 export function genererIcs(interventions, { intervenant, semaine, annee, maintenant = new Date() }) {
@@ -87,12 +79,14 @@ export function genererIcs(interventions, { intervenant, semaine, annee, mainten
   ];
 
   for (const inv of interventions) {
-    const dtStart = construireDateCreneau(semaine, annee, inv.jour, inv.debut);
-    const dtEnd = construireDateCreneau(semaine, annee, inv.jour, inv.fin);
+    // dateCreneau gère la fin à 48 (minuit, jour suivant).
+    const dtStart = dateCreneau(semaine, annee, inv.jour, inv.debut);
+    const dtEnd = dateCreneau(semaine, annee, inv.jour, inv.fin);
+    const profession = inv.profession ?? 'Intervention';
 
     const uid = `${annee}-S${semainePad}-${inv.jour}-${inv.debut}-${slugifier(inv.intervenant)}-${slugifier(inv.beneficiaire)}@adom`;
-    const summary = echapperTexte(`${inv.profession} - ${inv.beneficiaire}`);
-    const description = echapperTexte(`Intervention ${inv.profession} chez ${inv.beneficiaire}`);
+    const summary = echapperTexte(`${profession} - ${inv.beneficiaire}`);
+    const description = echapperTexte(inv.profession ? `Intervention ${inv.profession} chez ${inv.beneficiaire}` : `Intervention chez ${inv.beneficiaire}`);
     const location = echapperTexte(inv.adresse ?? '');
 
     lignes.push(

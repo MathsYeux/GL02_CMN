@@ -3,17 +3,24 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { OPTION_ANNEE, OPTION_SEMAINE, executer } from '../options.js';
+import { OPTION_ANNEE, OPTION_SEMAINE, executer, resoudreAnnee } from '../options.js';
 import { chargerDossier } from '../../pla/index.js';
-import { regrouperInterventions, listerIntervenants } from '../../modele/index.js';
-import { ErreurIntrouvable } from '../../modele/erreurs.js';
+import { normaliserTexte, toutesLesInterventions, trouverIntervenant } from '../../modele/index.js';
 import { genererIcs } from '../../export/ics.js';
 
 const PLATEFORMES_CONNUES = new Set(['google', 'thunderbird', 'zimbra']);
 
-function nomFichierParDefaut(semaine, intervenant) {
+/**
+ * Chemin de sortie par défaut, ex. « sorties/S22_C_Smith.ics » (accents retirés).
+ * @param {number} semaine
+ * @param {string} intervenant
+ * @returns {string}
+ */
+export function nomFichierParDefaut(semaine, intervenant) {
   const semainePad = String(semaine).padStart(2, '0');
   const nomNettoye = String(intervenant)
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
     .trim()
     .replace(/[^a-zA-Z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '');
@@ -36,28 +43,16 @@ export function enregistrer(program) {
     .option('-o, --sortie <fichier>', 'Fichier de sortie (par défaut : sorties/S<semaine>_<intervenant>.ics)')
     .action(
       executer(async ({ args, options }) => {
-        const annee = Number(options.annee ?? new Date().getFullYear());
-        const semaine = Number(options.semaine);
-        const intervenant = args.intervenant;
-
+        // Année : --annee, sinon la règle commune (année en cours ou précédente, voir docs/ECARTS.md E2).
+        const annee = resoudreAnnee(options);
+        const { semaine } = options;
         const plannings = chargerDossier(args.dossier, semaine);
-        const intervenantsConnus = listerIntervenants(plannings);
+        // Nom exact de l'intervenant (casse et accents ignorés) ; erreur avec la liste sinon.
+        const intervenant = trouverIntervenant(plannings, args.intervenant);
 
-        if (!intervenantsConnus.includes(intervenant)) {
-          const liste = intervenantsConnus.length > 0 ? intervenantsConnus.join(', ') : 'aucun';
-          throw new ErreurIntrouvable(
-            `Intervenant « ${intervenant} » introuvable. Intervenants connus : ${liste}`,
-          );
-        }
-
-        const interventions = plannings
-          .flatMap((planning) => regrouperInterventions(planning))
-          .filter((inv) => inv.intervenant === intervenant);
-
-        if (interventions.length === 0) {
-          console.log(`Aucune intervention cette semaine pour ${intervenant}.`);
-          return;
-        }
+        const interventions = toutesLesInterventions(plannings)
+          .filter((inv) => inv.intervenant && normaliserTexte(inv.intervenant) === normaliserTexte(intervenant))
+          .sort((a, b) => a.jour - b.jour || a.debut - b.debut);
 
         if (options.plateforme && !PLATEFORMES_CONNUES.has(String(options.plateforme).toLowerCase())) {
           console.log(
@@ -65,18 +60,13 @@ export function enregistrer(program) {
           );
         }
 
-        const contenuIcs = genererIcs(interventions, {
-          intervenant,
-          semaine,
-          annee,
-        });
-
+        const contenuIcs = genererIcs(interventions, { intervenant, semaine, annee });
         const cheminSortie = options.sortie || nomFichierParDefaut(semaine, intervenant);
         fs.mkdirSync(path.dirname(cheminSortie), { recursive: true });
         fs.writeFileSync(cheminSortie, contenuIcs, { encoding: 'utf8' });
 
         const pluriel = interventions.length > 1 ? 's' : '';
-        console.log(`${interventions.length} intervention${pluriel} exportée${pluriel} dans ${cheminSortie}`);
+        console.log(`${interventions.length} intervention${pluriel} exportée${pluriel} dans ${cheminSortie} (semaine ${semaine} de ${annee})`);
       }),
     );
 }
