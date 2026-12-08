@@ -1,6 +1,6 @@
 {
   "name": "adom-plannings",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Outil en ligne de commande de traitement des plannings d'interventions de l'association Adom (GL02, sujet A, CDC Octide)",
   "type": "module",
   "bin": {
