@@ -70,7 +70,8 @@ Si une case d’un planning utilisé est incomplète, la commande s’arrête av
 ## Tests
 
 ```bash
-npm test               # tests unitaires (Jasmine)
+npm test               # tous les tests (Jasmine)
+npm run test:integration   # seulement le scénario de bout en bout et les codes de sortie
 npm run couverture     # tests + couverture de code (rapport dans coverage/)
 ```
 

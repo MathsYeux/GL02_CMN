@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node bin/cli.js",
     "test": "jasmine",
+    "test:integration": "jasmine \"spec/integration/**/*.spec.js\"",
     "couverture": "c8 jasmine"
   },
   "engines": {
