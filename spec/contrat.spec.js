@@ -8,6 +8,7 @@ import * as pla from '../src/pla/index.js';
 import * as conflits from '../src/conflits/index.js';
 import * as tableau from '../src/vues/tableau.js';
 import * as ics from '../src/export/ics.js';
+import * as stats from '../src/stats/calcul.js';
 
 describe('contrat du socle', () => {
   it('src/modele/index.js exporte le modèle, les utilitaires de temps et les erreurs', () => {
@@ -47,5 +48,9 @@ describe('contrat du socle', () => {
 
   it('src/export/ics.js exporte la génération iCalendar (réutilisée par M04 pour l’aller-retour)', () => {
     for (const nom of ['genererIcs', 'echapperTexte', 'formaterDateIcs', 'formaterDateUtc']) expect(typeof ics[nom]).withContext(nom).toBe('function');
+  });
+
+  it('src/stats/calcul.js exporte les calculs de SPF06 (utilisés par E04)', () => {
+    for (const nom of ['intervenantsParJour', 'interventionsParSemaine', 'verifierDonnees']) expect(typeof stats[nom]).withContext(nom).toBe('function');
   });
 });
