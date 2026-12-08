@@ -65,7 +65,7 @@ Un fichier existant n’est remplacé qu’avec `--ecraser`. Après l’import, 
 - `adom stats-jour data/test Dupont --semaine 22` : nombre d’intervenants différents chaque jour chez un bénéficiaire, avec leurs noms.
 - `adom stats-semaine data/test --semaine 22 --par intervenant` : nombre d’interventions de la semaine, au total (`--par total`, par défaut), par domicile ou par intervenant. Une intervention correspond à des créneaux consécutifs du même intervenant le même jour.
 
-Si une case d’un planning utilisé est incomplète, la commande s’arrête avec le message « Données manquantes dans le fichier, veuillez le vérifier et le compléter. », suivi du fichier et de la ligne. L’option `--graphique` (graphique SVG) arrivera avec le ticket E04.
+Si une case d’un planning utilisé est incomplète, la commande s’arrête avec le message « Données manquantes dans le fichier, veuillez le vérifier et le compléter. », suivi du fichier et de la ligne. Avec `--graphique sorties/dupont.svg`, les deux commandes enregistrent aussi un graphique en barres (SVG, à ouvrir dans un navigateur ou à insérer dans un rapport) : jours dans l’ordre pour `stats-jour`, barres triées par nombre pour `stats-semaine`.
 
 ## Tests
 
