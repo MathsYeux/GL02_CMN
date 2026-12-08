@@ -53,6 +53,13 @@ Les fichiers de planning d'une semaine sont rangés dans un même dossier, nomm�
 
 `adom modifier data/test Dupont --semaine 22 --jour mardi --debut 18:00 --fin 19:00 --intervention "Aide ménagère (M. Leroy)"` place une intervention sur une plage de créneaux (l’heure de fin est exclue) ; `--vider` libère la plage. Le fichier `.pla` est réécrit après une sauvegarde `<fichier>.bak`. Une modification qui créerait un conflit est refusée avec le rapport du conflit, sauf avec `--forcer`. Avec `--en-tant-que "C. Smith"`, seuls les créneaux libres et ceux de cet intervenant sont modifiables.
 
+### Importer un planning externe
+
+- `adom importer agenda.ics data/test --intervenant "C. Smith" --semaine 22` : importe l’agenda d’un intervenant (export de Google Calendar, Thunderbird, Zimbra…). Il est rangé dans `data/test/externes/` et ses événements deviennent des **indisponibilités**, prises en compte par `conflits`, `planning-intervenant` et `modifier`.
+- `adom importer 22_Dom_Martin.pla data/test --semaine 22` : vérifie un planning de domicile (format et semaine attendue) puis le copie dans le dossier.
+
+Un fichier existant n’est remplacé qu’avec `--ecraser`. Après l’import, les conflits de la semaine sont affichés.
+
 ### Statistiques d’activité
 
 - `adom stats-jour data/test Dupont --semaine 22` : nombre d’intervenants différents chaque jour chez un bénéficiaire, avec leurs noms.

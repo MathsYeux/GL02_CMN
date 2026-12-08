@@ -156,7 +156,9 @@ Le logiciel lit un sous-ensemble de la RFC 5545, suffisant pour les exports de G
   - `DTSTART;VALUE=DATE:AAAAMMJJ` : journée entière ;
 - `SUMMARY` : libellé de l'indisponibilité.
 
-Les événements sont ramenés à la grille de 30 minutes : début arrondi à la demi-heure inférieure, fin à la demi-heure supérieure.
+Les événements sont ramenés à la grille de 30 minutes : début arrondi à la demi-heure inférieure, fin à la demi-heure supérieure. Un événement à cheval sur plusieurs jours est découpé ; sans `DTEND` ni `DURATION`, une journée entière dure un jour et un événement horaire est ignoré (durée nulle, RFC 5545).
+
+Un agenda importé est rangé dans `<dossier des plannings>/externes/<intervenant>.ics` (ex. `externes/C. Smith.ics`) : le nom du fichier est celui de l'intervenant, et le contenu est conservé tel quel. Ses événements sont relus à chaque commande, pour la semaine demandée.
 
 ---
 

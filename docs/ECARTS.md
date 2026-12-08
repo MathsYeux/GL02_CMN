@@ -18,7 +18,7 @@ Statuts :
 | # | Exigence du CDC | Ce que nous faisons | Statut |
 |---|---|---|---|
 | [E1](#e1--format-des-fichiers-pla-et-ics) | Formats `.pla` et `.ics` (§5.2) | Grammaires corrigées, détaillées dans [FORMATS.md](FORMATS.md) | ✅ |
-| [E2](#e2--année-des-plannings) | Plannings repérés par un numéro de semaine (§5.2) | Option `--annee`, avec une valeur par défaut | ✅ / 🕓 M04 |
+| [E2](#e2--année-des-plannings) | Plannings repérés par un numéro de semaine (§5.2) | Option `--annee`, avec une valeur par défaut | ✅ |
 | [E3](#e3--connexion-comptes-et-accès-restreint) | Connexion par identifiants, accès restreint (SPF04, SPF05) | Pas de comptes : un outil local, utilisé par le chef de secteur | ⛔ |
 | [E4](#e4--base-de-données-des-bénéficiaires-et-données-médicales) | Base des bénéficiaires, données médicales (SPF05) | Seules les données des fichiers `.pla` sont utilisées | ⛔ |
 | [E5](#e5--sécurité-des-données) | Données sécurisées (SPNF04) | Aucune donnée stockée hors des fichiers de l'utilisateur | ⛔ |
@@ -29,7 +29,7 @@ Statuts :
 | [E10](#e10--temps-de-trajet) | Prise en compte du temps de trajet (SPF05) | Non pris en compte | ⛔ |
 | [E11](#e11--surcharge-dun-même-type-dintervention) | Détection d'une « surcharge d'un même type d'intervention » (SPF04, SPF05) | Non détectée automatiquement | ⛔ |
 | [E12](#e12--export-vers-une-plateforme-précise) | Format adapté à chaque plateforme d'agenda (SPF02) | Un seul format, iCalendar, et un message pour une plateforme inconnue | ✅ |
-| [E13](#e13--import-dun-planning-externe) | Import d'un emploi du temps externe au format `.pla` (SPF03) | `.pla` et `.ics` acceptés ; un `.ics` devient des indisponibilités | 🕓 M04 |
+| [E13](#e13--import-dun-planning-externe) | Import d'un emploi du temps externe au format `.pla` (SPF03) | `.pla` et `.ics` acceptés ; un `.ics` devient des indisponibilités | ✅ |
 | [E14](#e14--visualisations-statistiques) | Visualisations statistiques exportées (SPF06) | Tableau texte et graphique SVG (Vega-Lite) | ✅ / 🕓 E04 |
 | [E15](#e15--données-manquantes) | Message « Données manquantes » (SPF06) | Cellules incomplètes lues comme anomalies | ✅ |
 | [E16](#e16--compatibilité-planinfo) | Compatibilité avec PlanInfo (SPNF01) | Format reconstruit d'après le CDC, sans fichier réel | ✅ (réserve) |
@@ -47,14 +47,14 @@ Statuts :
   - **F1** : le CDC décrit à la fois une grille (ligne d'en-tête `lundi;…;dimanche`, tableau de l'annexe) et 7 blocs de 48 lignes (règle `planning_interventions`). Nous avons retenu la grille de 48 lignes × 7 colonnes ;
   - **I1 à I4** : l'heure sur 2 chiffres, le retour à la ligne manquant après `UID`, la coquille `" :"` et la ligne libre « Planning de la semaine n° » rendraient le fichier iCalendar invalide. Nous suivons la RFC 5545.
 - **Pourquoi** : le CDC se contredit sur `.pla`, et un `.ics` généré à la lettre ne s'importerait dans aucun agenda.
-- **Statut** : ✅ pour `.pla` (lecture, écriture, tests). 🕓 pour `.ics` : le format est fixé, la génération et la lecture se font dans E02 et M04.
+- **Statut** : ✅ pour `.pla` (lecture, écriture) et pour `.ics` (génération, E02 ; lecture, M04), avec un test d'aller-retour export → import.
 
 ### E2 — Année des plannings
 
 - **CDC (§5.2)** : un fichier `.pla` ne porte qu'un numéro de semaine sur 2 chiffres, dans son nom.
 - **Ce que nous faisons** : option `--annee` sur les commandes qui ont besoin de dates réelles. Par défaut, c'est l'année en cours si le lundi de la semaine est déjà arrivé, l'année précédente sinon.
 - **Pourquoi** : un agenda iCalendar a besoin de dates complètes (SPF02, SPF03). Sans année, la semaine 22 ne correspond à aucune date précise.
-- **Statut** : ✅ la règle est implémentée, testée et utilisée par `exporter` (E02). 🕓 elle sera aussi utilisée par `importer` (M04).
+- **Statut** : ✅ la règle est implémentée, testée et utilisée par `exporter` (E02), `importer` et, dès qu'un agenda a été importé, par `conflits`, `planning-intervenant` et `modifier` (M04). Sans agenda importé, ces commandes n'ont pas besoin de l'année.
 
 ### E15 — Données manquantes
 
@@ -126,7 +126,7 @@ Statuts :
 
   Les créneaux consécutifs en conflit forment un seul conflit, limité à la partie commune. Le rapport reprend la forme de l'exemple du CDC (« Conflit détecté : Jour : … / Horaire : … / Intervenant : … / Bénéficiaires : … / Type : … »). La vérification avant modification passe par la fonction `verifierCreneau`.
 - **Pourquoi** : le CDC ne définit pas formellement un conflit. Ces deux cas sont ceux que permettent les données disponibles.
-- **Statut** : ✅ chevauchements et rapport (L05), vérifiés sur le jeu de test. 🕓 indisponibilités branchées sur les fichiers importés (M04).
+- **Statut** : ✅ chevauchements et rapport (L05), vérifiés sur le jeu de test, et indisponibilités issues des agendas importés (M04).
 
 ### E10 — Temps de trajet
 
@@ -156,7 +156,7 @@ Statuts :
   - Un **`.pla`** (planning d'un domicile, par exemple venant de PlanInfo) est validé, contrôlé contre la semaine demandée (« semaines incompatibles », SPF01), puis ajouté au dossier des plannings.
   - Un **`.ics`** (agenda d'un intervenant) est rattaché à l'intervenant désigné. Ses événements deviennent des **indisponibilités**, prises en compte par la détection des conflits (E9) et affichées dans son planning.
 - **Pourquoi** : le `.pla` décrit le planning d'un domicile, pas l'agenda d'une personne. Les agendas des libéraux sont presque toujours exportables en iCalendar.
-- **Statut** : 🕓 M04.
+- **Statut** : ✅ commande `importer` (M04). Les agendas sont rangés dans `<dossier>/externes/<intervenant>.ics` ; les heures UTC sont converties en heure de Paris, été comme hiver.
 
 ### E14 — Visualisations statistiques
 
