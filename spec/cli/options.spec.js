@@ -1,6 +1,5 @@
 import {
   executer,
-  nonImplementee,
   resoudreAnnee,
   signalerErreur,
   traduireMessageCaporal,
@@ -110,9 +109,5 @@ describe('options de la CLI', () => {
       expect(process.stderr.write).toHaveBeenCalledWith(jasmine.stringContaining('Erreur : oups'));
       expect(process.exitCode).toBe(1);
     });
-  });
-
-  it('nonImplementee indique le ticket', () => {
-    expect(nonImplementee('conflits', 'L05').message).toBe("La commande « conflits » n'est pas encore implémentée (ticket L05).");
   });
 });

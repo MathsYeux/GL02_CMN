@@ -16,6 +16,33 @@ export function echapperTexte(texte = '') {
     .replace(/;/g, '\\;');
 }
 
+/** Longueur maximale d'une ligne iCalendar, en octets, CRLF non compris (RFC 5545, §3.1). */
+const OCTETS_PAR_LIGNE = 75;
+
+/**
+ * Replie une ligne de plus de 75 octets : la suite est placée sur des lignes qui
+ * commencent par un espace (RFC 5545, §3.1). Un caractère accentué n'est jamais coupé.
+ * @param {string} ligne
+ * @returns {string} ligne éventuellement repliée, avec des CRLF internes
+ */
+export function replierLigne(ligne) {
+  const morceaux = [];
+  let courant = '';
+  let octets = 0;
+  for (const caractere of ligne) {
+    const taille = Buffer.byteLength(caractere, 'utf8');
+    if (octets + taille > OCTETS_PAR_LIGNE) {
+      morceaux.push(courant);
+      courant = ' ';
+      octets = 1;
+    }
+    courant += caractere;
+    octets += taille;
+  }
+  morceaux.push(courant);
+  return morceaux.join('\r\n');
+}
+
 function pad2(n) {
   return String(n).padStart(2, '0');
 }
@@ -103,5 +130,5 @@ export function genererIcs(interventions, { intervenant, semaine, annee, mainten
   }
 
   lignes.push('END:VCALENDAR');
-  return lignes.join('\r\n') + '\r\n';
+  return lignes.map(replierLigne).join('\r\n') + '\r\n';
 }

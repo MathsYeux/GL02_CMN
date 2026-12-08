@@ -1,4 +1,5 @@
-import { echapperTexte, formaterDateIcs, formaterDateUtc, genererIcs } from '../../src/export/ics.js';
+import { echapperTexte, formaterDateIcs, formaterDateUtc, genererIcs, replierLigne } from '../../src/export/ics.js';
+import { parserIcs } from '../../src/import/index.js';
 
 const MAINTENANT = new Date(Date.UTC(2026, 11, 6, 19, 0, 0));
 const intervention = (surcharge = {}) => ({
@@ -77,6 +78,28 @@ describe('SPF02 – génération iCalendar', () => {
     expect(generer([]).split('\r\n')).toEqual([
       'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Adom//GL02 CMN//FR', 'X-WR-CALNAME:Planning de C. Smith - semaine 22', 'END:VCALENDAR', '',
     ]);
+  });
+
+  it('replie les lignes de plus de 75 octets sans couper un caractère accentué (RFC 5545)', () => {
+    const ligne = 'LOCATION:' + 'é'.repeat(60);
+    const repliee = replierLigne(ligne);
+    const morceaux = repliee.split('\r\n');
+    expect(morceaux.length).toBe(2);
+    for (const m of morceaux) expect(Buffer.byteLength(m)).toBeLessThanOrEqual(75);
+    expect(morceaux[1].startsWith(' ')).toBeTrue();
+    expect(morceaux.map((m, i) => (i === 0 ? m : m.slice(1))).join('')).toBe(ligne);
+    expect(replierLigne('SUMMARY:court')).toBe('SUMMARY:court');
+  });
+
+  it('un export avec des textes longs reste relisible à l’identique', () => {
+    const longue = intervention({
+      profession: 'Technicien de surface et entretien des parties communes',
+      beneficiaire: 'Mme Le Gall-Durand',
+      adresse: '123 bis, boulevard du Maréchal de Lattre de Tassigny, 10000 Saint-Julien-les-Villas',
+    });
+    const texte = generer([longue]);
+    for (const l of texte.split('\r\n')) expect(Buffer.byteLength(l)).toBeLessThanOrEqual(75);
+    expect(parserIcs(texte)[0].resume).toBe('Technicien de surface et entretien des parties communes - Mme Le Gall-Durand');
   });
 
   it('echapperTexte échappe \\ ; , et les retours à la ligne (RFC 5545)', () => {

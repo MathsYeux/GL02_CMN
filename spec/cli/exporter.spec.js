@@ -41,6 +41,16 @@ describe('commande exporter', () => {
     expect(stdout).not.toContain('plateforme');
   });
 
+  it('produit le même fichier pour google, thunderbird, zimbra et une plateforme inconnue (hors date de génération)', () => {
+    const contenu = (plateforme) => {
+      const fichier = `${sortie}.${plateforme}.ics`;
+      adom('exporter', DONNEES, 'L. Petit', '--semaine', '22', '--annee', '2026', '--plateforme', plateforme, '-o', fichier);
+      return readFileSync(fichier, 'utf8').replace(/^DTSTAMP:.*$/gm, '');
+    };
+    const reference = contenu('google');
+    for (const plateforme of ['thunderbird', 'zimbra', 'outlook']) expect(contenu(plateforme)).withContext(plateforme).toBe(reference);
+  });
+
   it('signale un intervenant inconnu avec la liste des intervenants (code 1)', () => {
     const { status, stderr } = adom('exporter', DONNEES, 'X. Inconnu', '--semaine', '22', '--annee', '2026', '-o', sortie);
     expect(status).toBe(1);

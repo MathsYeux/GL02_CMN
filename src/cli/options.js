@@ -52,8 +52,9 @@ export function resoudreAnnee({ semaine, annee }, aujourdHui = new Date()) {
   return resultat;
 }
 
-/** Options Caporal réutilisables. */
+/** Option Caporal --semaine, obligatoire : à utiliser avec `.option(...OPTION_SEMAINE)`. */
 export const OPTION_SEMAINE = ['--semaine <n>', 'Numéro de semaine ISO (1 à 53)', { required: true, validator: validerSemaine }];
+/** Option Caporal --annee, facultative (voir resoudreAnnee) : à utiliser avec `.option(...OPTION_ANNEE)`. */
 export const OPTION_ANNEE = [
   '--annee <a>',
   "Année de la semaine (par défaut : l'année en cours, ou la précédente si la semaine n'est pas encore arrivée)",
@@ -113,14 +114,4 @@ export function executer(action) {
       signalerErreur(erreur);
     }
   };
-}
-
-/**
- * Erreur levée par une commande pas encore implémentée.
- * @param {string} commande
- * @param {string} ticket identifiant du ticket, ex. « L05 »
- * @returns {ErreurAdom}
- */
-export function nonImplementee(commande, ticket) {
-  return new ErreurAdom(`La commande « ${commande} » n'est pas encore implémentée (ticket ${ticket}).`);
 }

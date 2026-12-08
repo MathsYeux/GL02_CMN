@@ -156,7 +156,7 @@ Statuts :
   - Un **`.pla`** (planning d'un domicile, par exemple venant de PlanInfo) est validé, contrôlé contre la semaine demandée (« semaines incompatibles », SPF01), puis ajouté au dossier des plannings.
   - Un **`.ics`** (agenda d'un intervenant) est rattaché à l'intervenant désigné. Ses événements deviennent des **indisponibilités**, prises en compte par la détection des conflits (E9) et affichées dans son planning.
 - **Pourquoi** : le `.pla` décrit le planning d'un domicile, pas l'agenda d'une personne. Les agendas des libéraux sont presque toujours exportables en iCalendar.
-- **Statut** : ✅ commande `importer` (M04). Les agendas sont rangés dans `<dossier>/externes/<intervenant>.ics` ; les heures UTC sont converties en heure de Paris, été comme hiver.
+- **Statut** : ✅ commande `importer` (M04). Les agendas sont rangés dans `<dossier>/externes/<intervenant>.ics` ; les heures UTC sont converties en heure de Paris, été comme hiver. **Limite** : les événements répétés (`RRULE`, ex. « tous les mardis ») ne sont lus qu'à leur première date ; l'intervenant doit exporter son agenda en événements simples, ce que proposent la plupart des agendas.
 
 ### E14 — Visualisations statistiques
 
