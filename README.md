@@ -41,6 +41,10 @@ Les fichiers de planning d'une semaine sont rangés dans un même dossier, nomm�
 
 `adom planning-domicile data/reference Jack --semaine 22` affiche les demi-heures occupées chez M. Jack sur les sept jours. Ajoutez `--complet` pour voir les 48 demi-heures et `--intervenant "C. Smith"` pour afficher uniquement la profession des autres intervenants. Chaque case affiche l’intervenant puis sa profession (`C. Smith (Infirmière)`), coupée si la place manque ; le tableau s’adapte à la largeur du terminal. Le point médian `·` indique un créneau libre. Les avertissements sous le tableau signalent les données incomplètes.
 
+### Exporter le planning d’un intervenant dans son agenda
+
+`adom exporter data/test "C. Smith" --semaine 22 --annee 2026` crée `sorties/S22_C_Smith.ics`, à importer dans Google Calendar, Thunderbird, Zimbra ou tout autre agenda (un événement par intervention, avec l’adresse du domicile). Sans `--annee`, l’année en cours est utilisée, ou la précédente si la semaine n’est pas encore arrivée. `-o fichier.ics` choisit le fichier de sortie ; `--plateforme` est accepté pour information, le format iCalendar convenant à tous les agendas.
+
 ## Tests
 
 ```bash
